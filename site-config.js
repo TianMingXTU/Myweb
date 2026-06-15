@@ -21,11 +21,18 @@ const SITE_CONFIG = {
     locationEn: 'Guangzhou, China',
     age: 24,
     university: '湘潭大学（双一流）',
+    universityEn: 'Xiangtan University (Double First-Class)',
+    university2: '赫瑞-瓦特大学（QS 287）',
+    university2En: 'Heriot-Watt University (QS #287)',
     major: '人工智能（A类）',
-    degree: '本科',
+    majorEn: 'Artificial Intelligence (Class A)',
+    degree: '本科（BEng）',
+    degreeEn: 'Bachelor of Engineering',
+    degree2: 'MSc CS 在读',
+    degree2En: 'MSc CS (In Progress)',
     gpgKey: '0xDEADBEEF',
-    github: 'https://github.com/404',
-    githubDisplay: 'github.com/404',
+    github: 'https://github.com/TianMingXTU',
+    githubDisplay: 'github.com/TianMingXTU',
   },
 
   /* =========================================================
@@ -46,10 +53,11 @@ const SITE_CONFIG = {
     ],
     description:
       '大模型软件工程师 · AI Agent 开发者 · 开源爱好者。<br>' +
-      '致力于用大语言模型技术构建智能、高效的软件解决方案。',
+      '致力于用大语言模型技术构建智能、高效的软件解决方案。<br>' +
+      '湘潭大学 AI 本科 + 赫瑞-瓦特大学 MSc CS 在读。',
     descriptionEn:
-      'LLM Software Engineer · AI Agent Developer · Open Source Lover.<br>' +
-      'Building intelligent, efficient software solutions with LLM technology.',
+      'Building intelligent, efficient software solutions with LLM technology.<br>' +
+      'XTU AI BEng + Heriot-Watt MSc CS (In Progress).',
     resumeUrl: '#',
   },
 
@@ -64,6 +72,8 @@ const SITE_CONFIG = {
 
       '目前于 <strong>广州黑马程序员</strong> 系统深造大模型技术，' +
       '主攻 <strong>LangChain / LangGraph / MCP / RAG</strong> 等 LLM 工程化技术栈。' +
+      '同时攻读 <strong>赫瑞-瓦特大学（Heriot-Watt University）</strong> 计算机科学硕士（MSc CS）' +
+      '——英国建校史第八所（1821年），全球首家机械工程学院，QS 全球第 287 位。' +
       '曾在 <strong>北京梅卡曼德</strong> 负责面向机器人的大模型软件开发，' +
       '在 <strong>岳麓山前沿交叉科学中心</strong>（院士工作站）参与涉密国防仿真项目。',
 
@@ -433,9 +443,9 @@ const SITE_CONFIG = {
     titleEn: 'Qin Huijian · LLM Software Engineer',
     description:
       '覃会建的个人网站 — 大模型软件工程师，专注于 LLM Agent、RAG、LangChain 技术栈。' +
-      '毕业于湘潭大学人工智能专业。',
+      '湘潭大学 AI 本科 + 赫瑞-瓦特大学 MSc CS 在读。',
     descriptionEn:
       'Personal website of Qin Huijian — LLM Software Engineer specializing in LLM Agents, ' +
-      'RAG, and LangChain. Graduate of Xiangtan University in Artificial Intelligence.',
+      'RAG, and LangChain. XTU AI BEng + Heriot-Watt MSc CS in progress.',
   },
 };
