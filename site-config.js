@@ -242,12 +242,11 @@ const SITE_CONFIG = {
       icon: 'fa-file-alt',
       description:
         '智能考试与测评平台——支持智能组卷、自动评分、学情分析。' +
-        '基于 Spring Boot 微服务架构，集成 AI 辅助命题功能。',
+        '集成 AI 辅助命题功能。',
       descriptionEn:
         'Smart examination and assessment platform supporting intelligent test composition, ' +
-        'auto-grading, and learning analytics. Built on Spring Boot microservice architecture ' +
         'with AI-assisted question generation.',
-      tags: ['Spring Boot', 'Vue', 'AI', '微服务'],
+      tags: ['LLM', 'QT', 'AI', 'Learning'],
       links: { github: '#', demo: '#' },
     },
   ],
