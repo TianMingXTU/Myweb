@@ -11,313 +11,127 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- 加载动画 -->
 <div id="loader" class="loader"><div class="loader-content"><div class="loader-terminal"><span class="loader-prompt">$</span><span class="loader-text"></span><span class="loader-cursor">█</span></div></div></div>
+
+<!-- 粒子背景 -->
 <canvas id="particles-canvas"></canvas>
 
+<!-- 顶部导航 -->
 <nav class="navbar" id="navbar">
     <div class="container nav-container">
         <a href="#" class="nav-logo"><span class="lb">&lt;</span><span class="ln">Qin</span><span class="lb">/&gt;</span></a>
-        <div class="nav-menu" id="navMenu">
-            <a href="#home" class="nav-link active">HOME</a>
-            <a href="#about" class="nav-link">ABOUT</a>
-            <a href="#strengths" class="nav-link">STRENGTHS</a>
-            <a href="#skills" class="nav-link">STACK</a>
-            <a href="#experience" class="nav-link">EXP</a>
-            <a href="#projects" class="nav-link">WORKS</a>
-            <a href="#github" class="nav-link">GITHUB</a>
-            <a href="#blog" class="nav-link">BLOG</a>
-            <a href="#contact" class="nav-link">CONTACT</a>
-        </div>
+        <div class="nav-menu" id="navMenu" data-bind="nav.links"></div>
         <div class="nav-actions">
             <button id="langToggle" class="lang-toggle" title="Switch Language">EN</button>
             <button id="themeToggle" class="theme-toggle"><i class="fas fa-moon"></i></button>
+            <button id="btn3d" class="nav-btn-3d" title="3D 太阳系"><i class="fas fa-globe-asia"></i></button>
             <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
         </div>
     </div>
 </nav>
 
-<!-- ========== HERO ========== -->
-<section class="hero" id="home">
-    <div class="container hero-container">
-        <div class="hero-content">
-            <div class="hero-badge"><span class="badge-dot"></span><span data-zh="湘潭大学 · AI 本科 | 赫瑞-瓦特大学 · CS 硕士（在读）" data-en="Xiangtan Univ · AI (BEng) | Heriot-Watt · MSc CS (In Progress)"></span></div>
-            <h1 class="hero-title"><span class="hero-line1" data-zh="Hi, I'm <span class='hu'>覃会建</span>" data-en="Hi, I'm <span class='hu'>Qin Huijian</span>"></span><span class="hero-line2" data-zh="大模型软件研发工程师" data-en="LLM Software Engineer"></span></h1>
-            <div class="hero-subtitle"><span class="typing-prefix">$</span><span class="typing-text" id="typingText"></span><span class="typing-cursor">|</span></div>
-            <p class="hero-desc" data-zh="湘大 AI 本科（毛主席亲笔题名 + 国家双一流）+ 赫瑞瓦特 MSc CS 在读（英国建校史第八所、全球首家机械工程学院）。<br>从大一玩 51 单片机到 LLM Agent，贯穿硬件到 AI 的完整技术链路。<br>2 篇论文 · 3 项专利 · 5 项软著 · 10+ 奖项。" data-en="XTU AI (Mao Zedong inscription + Double First-Class) + Heriot-Watt MSc CS (8th oldest UK uni, world's 1st mechanical engineering school).<br>From freshman-year 8051 MCU to LLM Agent — full spectrum from silicon to AI.<br>2 Papers · 3 Patents · 5 Copyrights · 10+ Awards."></p>
-            <div class="hero-actions">
-                <a href="#about" class="btn btn-primary"><i class="fas fa-user"></i> <span data-zh="关于我" data-en="About Me"></span></a>
-                <a href="#experience" class="btn btn-outline"><i class="fas fa-briefcase"></i> <span data-zh="工作经历" data-en="Experience"></span></a>
-                <a href="#projects" class="btn btn-ghost"><i class="fas fa-code"></i> <span data-zh="项目作品" data-en="Projects"></span></a>
-            </div>
-            <div class="hero-social">
-                <a href="https://github.com/TianMingXTU" target="_blank" class="social-icon"><i class="fab fa-github"></i></a>
-                <a href="https://blog.csdn.net/m0_64357419" target="_blank" class="social-icon"><i class="fas fa-blog"></i></a>
-                <a href="mailto:qintianming511@gmail.com" class="social-icon"><i class="fas fa-envelope"></i></a>
-                <a href="https://www.wolai.com/65n4jLtqU5QniV9jDsGTsC" target="_blank" class="social-icon"><i class="fas fa-book"></i></a>
-            </div>
-        </div>
-        <div class="hero-visual"><div class="code-window code-window-main"><div class="code-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="code-title">engineer.ts</span></div><div class="code-body"><pre><code><span class="cm">/** Qin Huijian · LLM Software Engineer */</span>
-<span class="kw">export</span> <span class="kw">const</span> engineer = {
-  <span class="str">"edu"</span>: <span class="str">"Xiangtan University · AI and Heriot-Watt MSc CS"</span>,
-  <span class="str">"title"</span>: <span class="str">"LLM Software Engineer"</span>,
-  <span class="str">"stack"</span>: [<span class="str">"LLM Agent"</span>,<span class="str">"RAG"</span>,<span class="str">"MCP"</span>,<span class="str">"LangChain"</span>,<span class="str">"Dify"</span>,<span class="str">"Python"</span>,<span class="str">"Java"</span>,<span class="str">"C/C++"</span>,<span class="str">"ROS"</span>],
-  <span class="str">"papers"</span>: <span class="num">2</span>, <span class="str">"patents"</span>: <span class="num">3</span>, <span class="str">"copyrights"</span>: <span class="num">5</span>,
-  <span class="fn">mission</span>(): <span class="kw">void</span> { <span class="kw">while</span>(<span class="kw">true</span>){<span class="fn">learn</span>();<span class="fn">build</span>();<span class="fn">ship</span>();} }
-};</code></pre></div></div></div>
-    </div>
-    <div class="scroll-indicator"><span>SCROLL</span><div class="scroll-arrow"><i class="fas fa-chevron-down"></i></div></div>
-</section>
+<!-- [ 00 ] HERO -->
+<section class="hero" id="home" data-section="hero"></section>
 
-<!-- ========== [ 01 ] ABOUT ========== -->
-<section class="section" id="about">
-    <div class="container"><div class="section-header"><span class="section-number">[ 01 ]</span><h2>ABOUT ME</h2><div class="section-line"></div></div>
-        <div class="about-block"><div class="about-icon-big"><i class="fas fa-graduation-cap"></i></div><div class="about-text-content">
-            <h3 data-zh="教育背景" data-en="Education"></h3>
-            <p data-zh="2021 年考入<strong>湘潭大学</strong>——1958 年毛主席亲笔题名并嘱托「一定要把湘潭大学办好」的国家<strong>双一流</strong>重点大学，教育部、国防科工局与湖南省共建。数学学科评估 <strong>A-</strong>，7 个 ESI 全球前 1% 学科（数学/化学/材料/工程/计算机/物理/环境），数学入选世界一流建设学科，入选珠峰计划/101 计划/111 计划。就读<strong>人工智能</strong>专业（<strong>A 类</strong>），2025 年 6 月毕业，获工学学士学位。" data-en="Entered <strong>Xiangtan University</strong> in 2021 — personally inscribed by Mao Zedong in 1958 ('must make XTU excellent'), a national <strong>Double First-Class</strong> university co-built by MOE, SASTIND & Hunan. Mathematics rated <strong>A-</strong>, 7 ESI top-1% subjects, 1 world-class discipline. Majored in <strong>Artificial Intelligence</strong> (Class A), graduated June 2025 with BEng."></p>
-            <p data-zh="核心课程：<strong>数据结构、运筹优化、机器学习、深度学习、自然语言处理、认知计算</strong>。Python 满分（100），人工智能实践（93），数学建模（优），大数据与数据挖掘课程设计（优）。" data-en="Core courses: <strong>Data Structures, Operations Research, Machine Learning, Deep Learning, NLP, Cognitive Computing</strong>. Python (100/100), AI Practice (93), Math Modeling (Excellent), Big Data & Data Mining (Excellent)."></p>
-            <p data-zh="2026年5月入学<strong>赫瑞-瓦特大学（Heriot-Watt University）</strong>——英国建校史<strong>第八所</strong>高等学校（1821 年），拥有<strong>全球第一家机械工程学院</strong>，纪念乔治·赫瑞与蒸汽机发明者詹姆斯·瓦特。QS 2026 全球<strong>第 287 位</strong>，英国 THE 排名<strong>第 41 位</strong>，精算科学全球仅 30 所 SOA 卓越中心之一（欧洲第一所、全英唯一），商学院获 EQUIS/AACSB/AMBA 三皇冠认证（全球仅 1% 商学院）。攻读<strong>计算机科学理学硕士（MSc Computer Science）</strong>，在线远程学习，非全日制。无条件录取（Unconditional Firm），已正式注册入学。" data-en="Enrolled May 2026 at <strong>Heriot-Watt University</strong> — the UK's <strong>8th oldest</strong> HEI (est. 1821), home to the <strong>world's first School of Mechanical Engineering</strong>. QS 2026 ranked <strong>#287 globally</strong>, THE UK <strong>#41</strong>. Only SOA Center of Actuarial Excellence in the UK (1 of 30 worldwide), triple-crown business school accreditation. Pursuing <strong>MSc Computer Science</strong>, Online Distance Learning (Part-Time). Unconditional Firm, fully enrolled."></p>
-        </div></div>
-        <div class="about-block"><div class="about-icon-big"><i class="fas fa-flask"></i></div><div class="about-text-content">
-            <h3 data-zh="实验室与社团经历" data-en="Lab & Community"></h3>
-            <p data-zh="大二加入<strong>物联网创新实验室</strong>，自学 STM32 与实时操作系统，参加嵌入式夏令营获结业证书。大三担任<strong>开放实验室电子部部长</strong>，使用标准库/CubeMX 教学 51/STM32 和 uCOS，每周授课 1-2 小时，共 20+ 次课程，30% 以上学员进入实验室担任技术骨干。" data-en="Joined <strong>IoT Innovation Lab</strong> in sophomore year, self-taught STM32 and RTOS. Served as <strong>Director of Electronics Dept</strong> in Open Lab, teaching 51/STM32 and uCOS weekly (20+ sessions, 30%+ trainees became lab tech leads)."></p>
-            <p data-zh="同时是<strong>智能可信导航与定位湖南省重点实验室</strong>（研究生实验室）成员，科技协会维修部成员（每周值班 4 小时，维修超 30 个设备）。获评<strong>入党积极分子、学业奖学金、CCF 会员、人工智能高级工程师证书（中国城商联）</strong>。" data-en="Also member of <strong>Hunan Provincial Key Lab of Intelligent Navigation</strong> (graduate-level), Tech Association repair dept (4hrs/week, 30+ devices repaired). Awarded <strong>Academic Scholarship, CCF Member, AI Senior Engineer Certificate</strong>."></p>
-        </div></div>
-        <div class="about-block"><div class="about-icon-big"><i class="fas fa-lightbulb"></i></div><div class="about-text-content">
-            <h3 data-zh="技术成长路径" data-en="Growth Path"></h3>
-            <p data-zh="从<strong>底层硬件到上层 AI 的完整链路</strong>。大一从 51 单片机、STM32 嵌入式 C 起步；大二下学期（2023 年）首次接触 ChatGPT，随即加入<strong>宋老师</strong>课题组开展<strong>国家级大学生创新创业训练计划项目</strong>；大三深入机器视觉（YOLO、OpenCV）和 ROS 机器人开发；大四全面转向 AI 大模型——LangChain、Agent、RAG——并用 PyTorch 完成首个模型微调。" data-en="<strong>Complete journey from hardware to AI</strong>. Started with 8051 MCU & STM32 embedded C in freshman year; first encountered ChatGPT in sophomore year (2023), joined <strong>Prof. Song</strong>'s team on a <strong>National Innovation & Entrepreneurship Training Program</strong>; dove into computer vision (YOLO, OpenCV) & ROS in year 3; pivoted to LLMs — LangChain, Agent, RAG — and fine-tuned my first model with PyTorch in year 4."></p>
-            <p data-zh="这种「从芯片到云端」的经历让我拥有独特的全栈视角。<strong>真正的工程师应该理解技术的每一层抽象</strong>。" data-en="This 'chip-to-cloud' journey gives me a unique full-stack perspective. <strong>A true engineer understands every layer of abstraction.</strong>"></p>
-        </div></div>
-        <div class="about-block"><div class="about-icon-big"><i class="fas fa-compass"></i></div><div class="about-text-content">
-            <h3 data-zh="当前方向" data-en="Current Focus"></h3>
-            <p data-zh="在梅卡曼德（清华系机器人明星公司）和军工仿真项目的实战中，深刻认识到自己软件系统化工程能力的不足。2026 年 4 月赴<strong>黑马程序员</strong>参加 AI 大模型应用开发全日制集训，系统补齐 RAG/Agent/MCP/LangGraph 等工程短板，做到「理论有深度，工程有体系」。" data-en="Through hands-on work at Mech-Mind (Tsinghua-affiliated robotics) and military simulation projects, identified gaps in systematic LLM engineering skills. Joined <strong>Dark Horse Programmer (Beijing)</strong> in Apr 2026 for a full-time AI LLM bootcamp, systematically filling gaps in RAG/Agent/MCP/LangGraph — building 'deep theory + solid engineering'."></p>
-            <p data-zh="专注<strong>大模型应用落地</strong>：LLM Agent 架构设计、RAG 检索增强生成、MCP 协议工具集成。熟练运用 <strong>Dify、Coze、RagFlow</strong> 等平台及 <strong>LangChain/LangGraph</strong> 框架。熟悉 Milvus、FAISS 向量数据库。深度使用 <strong>Claude Code、Hermes、Codex、Copilot</strong> 等 AI 编码工具。" data-en="Focusing on <strong>LLM application deployment</strong>: Agent architecture, RAG, MCP tool integration. Proficient with <strong>Dify, Coze, RagFlow</strong> and <strong>LangChain/LangGraph</strong>. Experienced with Milvus, FAISS vector DBs. Deeply using <strong>Claude Code, Hermes, Codex, Copilot</strong>."></p>
-            <p data-zh="理解 Transformer 架构与注意力机制，具备 PyTorch 模型搭建、微调及推理部署能力。未来发展意向：<strong>大模型软件研发工程师</strong>。" data-en="Understand Transformer architecture & attention mechanisms. Capable of PyTorch model building, fine-tuning & deployment. Currently seeking: <strong>LLM Software Engineer</strong>."></p>
-        </div></div>
+<!-- [ 01 ] ABOUT -->
+<section class="section" id="about" data-section="about">
+    <div class="container">
+        <div class="section-header"><span class="section-number">[ 01 ]</span><h2>ABOUT ME</h2><div class="section-line"></div></div>
+        <div data-bind="about.blocks"></div>
     </div>
 </section>
 
-<!-- ========== [ 02 ] STRENGTHS ========== -->
-<section class="section section-dark" id="strengths">
-    <div class="container"><div class="section-header"><span class="section-number">[ 02 ]</span><h2>CORE STRENGTHS</h2><div class="section-line"></div></div>
-        <div class="strengths-grid">
-            <div class="strength-card"><div class="strength-icon"><i class="fas fa-brain"></i></div>
-                <h3 data-zh="LLM 工程化能力" data-en="LLM Engineering"></h3>
-                <p data-zh="熟练运用 <strong>Dify、Coze、RagFlow、LangChain/LangGraph</strong> 进行多场景智能体工作流编排、工具调用与多路召回 RAG 知识库构建。掌握 <strong>Milvus、FAISS</strong> 向量数据库及结构化 Prompt 优化。" data-en="Proficient with <strong>Dify, Coze, RagFlow, LangChain/LangGraph</strong> for multi-scenario agent workflow orchestration, tool calling and multi-recall RAG. Skilled with <strong>Milvus, FAISS</strong> and structured Prompt optimization."></p>
-                <div class="strength-tags"><span>Dify</span><span>Coze</span><span>RagFlow</span><span>LangGraph</span><span>Milvus</span></div></div>
-            <div class="strength-card"><div class="strength-icon"><i class="fas fa-cogs"></i></div>
-                <h3 data-zh="工业级软件交付" data-en="Industrial Delivery"></h3>
-                <p data-zh="梅卡曼德 6 大核心模块：C++ SDK 全量测试 + C# 图形化工具 + ROS 复合机器人控制 + Modbus 工业通信 + <strong>宁德时代（CATL）</strong>产线集成。军工级涉密项目经历，多轮军方评审通过。" data-en="Mech-Mind 6 core modules: C++ SDK testing + C# tooling + ROS robot control + Modbus industrial comms + <strong>CATL</strong> production line integration. Military-grade classified project, passed multiple defense reviews."></p>
-                <div class="strength-tags"><span>C++</span><span>ROS</span><span>Modbus</span><span>PLC</span><span>CATL</span></div></div>
-            <div class="strength-card"><div class="strength-icon"><i class="fas fa-layer-group"></i></div>
-                <h3 data-zh="全栈技术视野" data-en="Full-Stack Vision"></h3>
-                <p data-zh="从 <strong>STM32 嵌入式芯片</strong>（C 语言、Keil/IAR）到 <strong>LLM Agent 云端推理</strong>（LangGraph），从 ROS 机器人到 Vue3+SpringBoot 全栈 Web——贯穿四层技术栈。" data-en="From <strong>STM32 embedded chips</strong> (C, Keil/IAR) to <strong>LLM Agent cloud inference</strong> (LangGraph), ROS robotics to Vue3+SpringBoot full-stack web — spanning four tech layers."></p>
-                <div class="strength-tags"><span>Embedded</span><span>Backend</span><span>Frontend</span><span>AI/LLM</span></div></div>
-            <div class="strength-card"><div class="strength-icon"><i class="fas fa-medal"></i></div>
-                <h3 data-zh="学术 & 研发成果" data-en="Research Output"></h3>
-                <p data-zh="<strong>2 篇论文</strong>（EI + 万方）、<strong>3 项授权专利</strong>、<strong>5 项软著</strong>、国家级大创负责人、挑战杯省银奖等 <strong>10+ 奖项</strong>。" data-en="<strong>2 papers</strong> (EI + Wanfang), <strong>3 granted patents</strong>, <strong>5 software copyrights</strong>, national innovation project lead, provincial Challenge Cup Silver, <strong>10+ awards</strong>."></p>
-                <div class="strength-tags"><span>EI Paper</span><span>Patent×3</span><span>Copyright×5</span><span>10+Awards</span></div></div>
-        </div>
+<!-- [ 02 ] STRENGTHS -->
+<section class="section section-dark" id="strengths" data-section="strengths">
+    <div class="container">
+        <div class="section-header"><span class="section-number">[ 02 ]</span><h2>CORE STRENGTHS</h2><div class="section-line"></div></div>
+        <div class="strengths-grid" data-bind="strengths.list"></div>
     </div>
 </section>
 
-<!-- ========== [ 03 ] SKILLS ========== -->
-<section class="section" id="skills">
-    <div class="container"><div class="section-header"><span class="section-number">[ 03 ]</span><h2>TECH STACK</h2><div class="section-line"></div></div>
-        <div class="skills-grid">
-            <div class="skill-category"><div class="skill-cat-header"><i class="fas fa-brain"></i><h3 data-zh="大模型 & Agent" data-en="LLM & Agent"></h3></div><div class="skill-items">
-                <div class="skill-item" data-level="92"><div class="skill-info"><span class="skill-name">LangChain / LangGraph</span><span class="skill-level">92%</span></div><div class="skill-bar"><div class="skill-fill"></div></div></div>
-                <div class="skill-item" data-level="88"><div class="skill-info"><span class="skill-name">RAG / Agent 架构设计</span><span class="skill-level">88%</span></div><div class="skill-bar"><div class="skill-fill"></div></div></div>
-                <div class="skill-item" data-level="85"><div class="skill-info"><span class="skill-name">Dify / Coze / RagFlow</span><span class="skill-level">85%</span></div><div class="skill-bar"><div class="skill-fill"></div></div></div>
-                <div class="skill-item" data-level="83"><div class="skill-info"><span class="skill-name">MCP 协议 / 工具集成</span><span class="skill-level">83%</span></div><div class="skill-bar"><div class="skill-fill"></div></div></div>
-                <div class="skill-item" data-level="80"><div class="skill-info"><span class="skill-name">Milvus / FAISS 向量库</span><span class="skill-level">80%</span></div><div class="skill-bar"><div class="skill-fill"></div></div></div>
-            </div></div>
-            <div class="skill-category"><div class="skill-cat-header"><i class="fas fa-code"></i><h3 data-zh="编程语言" data-en="Languages"></h3></div><div class="skill-items">
-                <div class="skill-item" data-level="92"><div class="skill-info"><span class="skill-name">Python</span><span class="skill-level">92%</span></div><div class="skill-bar"><div class="skill-fill"></div></div></div>
-                <div class="skill-item" data-level="85"><div class="skill-info"><span class="skill-name">Java (Spring Boot)</span><span class="skill-level">85%</span></div><div class="skill-bar"><div class="skill-fill"></div></div></div>
-                <div class="skill-item" data-level="80"><div class="skill-info"><span class="skill-name">C / C++ / Rust</span><span class="skill-level">80%</span></div><div class="skill-bar"><div class="skill-fill"></div></div></div>
-                <div class="skill-item" data-level="82"><div class="skill-info"><span class="skill-name">C# (WinForms/WPF)</span><span class="skill-level">82%</span></div><div class="skill-bar"><div class="skill-fill"></div></div></div>
-                <div class="skill-item" data-level="80"><div class="skill-info"><span class="skill-name">JavaScript / TypeScript</span><span class="skill-level">80%</span></div><div class="skill-bar"><div class="skill-fill"></div></div></div>
-            </div></div>
-            <div class="skill-category"><div class="skill-cat-header"><i class="fas fa-server"></i><h3 data-zh="后端 & 数据" data-en="Backend & Data"></h3></div><div class="skill-items">
-                <div class="skill-item" data-level="85"><div class="skill-info"><span class="skill-name">Spring Boot / FastAPI</span><span class="skill-level">85%</span></div><div class="skill-bar"><div class="skill-fill"></div></div></div>
-                <div class="skill-item" data-level="82"><div class="skill-info"><span class="skill-name">MySQL / PostgreSQL</span><span class="skill-level">82%</span></div><div class="skill-bar"><div class="skill-fill"></div></div></div>
-                <div class="skill-item" data-level="80"><div class="skill-info"><span class="skill-name">Redis / 缓存优化</span><span class="skill-level">80%</span></div><div class="skill-bar"><div class="skill-fill"></div></div></div>
-                <div class="skill-item" data-level="78"><div class="skill-info"><span class="skill-name">Docker / Linux 部署</span><span class="skill-level">78%</span></div><div class="skill-bar"><div class="skill-fill"></div></div></div>
-                <div class="skill-item" data-level="80"><div class="skill-info"><span class="skill-name">PyTorch / 模型推理</span><span class="skill-level">80%</span></div><div class="skill-bar"><div class="skill-fill"></div></div></div>
-            </div></div>
-            <div class="skill-category"><div class="skill-cat-header"><i class="fas fa-robot"></i><h3 data-zh="机器人 & 工业通信" data-en="Robotics & Industrial"></h3></div><div class="skill-items">
-                <div class="skill-item" data-level="82"><div class="skill-info"><span class="skill-name">ROS / 运动规划</span><span class="skill-level">82%</span></div><div class="skill-bar"><div class="skill-fill"></div></div></div>
-                <div class="skill-item" data-level="80"><div class="skill-info"><span class="skill-name">Modbus TCP / 串口</span><span class="skill-level">80%</span></div><div class="skill-bar"><div class="skill-fill"></div></div></div>
-                <div class="skill-item" data-level="75"><div class="skill-info"><span class="skill-name">PLC (西门子/三菱)</span><span class="skill-level">75%</span></div><div class="skill-bar"><div class="skill-fill"></div></div></div>
-                <div class="skill-item" data-level="85"><div class="skill-info"><span class="skill-name">STM32 / 嵌入式C</span><span class="skill-level">85%</span></div><div class="skill-bar"><div class="skill-fill"></div></div></div>
-                <div class="skill-item" data-level="78"><div class="skill-info"><span class="skill-name">YOLO / OpenCV</span><span class="skill-level">78%</span></div><div class="skill-bar"><div class="skill-fill"></div></div></div>
-            </div></div>
-        </div>
+<!-- [ 03 ] SKILLS -->
+<section class="section" id="skills" data-section="skills">
+    <div class="container">
+        <div class="section-header"><span class="section-number">[ 03 ]</span><h2>TECH STACK</h2><div class="section-line"></div></div>
+        <div class="skills-grid" data-bind="skills.list"></div>
         <div class="skills-radar-container" id="radarContainer"><canvas id="skillsRadar" width="400" height="400"></canvas></div>
     </div>
 </section>
 
-<!-- ========== [ 04 ] EXPERIENCE ========== -->
-<section class="section section-dark" id="experience">
-    <div class="container"><div class="section-header"><span class="section-number">[ 04 ]</span><h2>EXPERIENCE</h2><div class="section-line"></div></div>
-        <div class="timeline">
-
-            <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-date" data-zh="2026.04 — 2026.10" data-en="Apr 2026 — Oct 2026"></div><div class="timeline-content">
-                <span class="timeline-badge" data-zh="培训" data-en="Training"></span>
-                <h3 data-zh="AI 大模型应用开发培训" data-en="AI LLM Application Development Training"></h3>
-                <div class="timeline-company" data-zh="黑马程序员 · 广州" data-en="Dark Horse Programmer · Guangzhou"></div>
-                <p data-zh="全日制线下集训，系统学习大模型应用开发全栈：RAG 检索增强生成、Agent 智能体架构、LangChain/LangGraph 工作流编排、Dify/Coze 平台实战、MCP 协议集成、模型微调与部署。" data-en="Full-time offline bootcamp covering LLM application development full-stack: RAG, Agent architecture, LangChain/LangGraph workflow orchestration, Dify/Coze platform practice, MCP protocol integration, model fine-tuning & deployment."></p>
-                <div class="timeline-tags"><span>RAG</span><span>Agent</span><span>LangChain</span><span>Dify</span><span>Coze</span><span>MCP</span></div></div></div>
-
-            <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-date">2026.01 — 2026.03</div><div class="timeline-content">
-                <h3 data-zh="软件工程师" data-en="Software Engineer"></h3>
-                <div class="timeline-company" data-zh="梅卡曼德（北京）机器人科技有限公司 · 清华系" data-en="Mech-Mind (Beijing) Robotics · Tsinghua-affiliated"></div>
-                <p data-zh="C++ SDK 全量功能测试 + C# WinForms/WPF 图形化工具独立开发（100% 接口覆盖，修正 3 处缺陷）；Mech-Center 官方技术文档撰写（2 项优化建议被研发组采纳）；天机机器人双臂协同 SDK 二次开发（MoveJ 底层优化）；络石+斯坦德复合机器人 ROS 控制系统（笛卡尔/关节空间控制 + 急停逻辑）；Modbus TCP/串口工业通信（西门子/三菱 PLC）；远程配合<strong>宁德时代（CATL）</strong>产线集成，2 周敏捷交付 5 项核心改动并验收。" data-en="C++ SDK full testing + independent C# WinForms/WPF GUI tool (100% API coverage, 3 defects fixed); Mech-Center official documentation (2 optimization proposals adopted); TIANJI robot dual-arm SDK dev (MoveJ optimization); Luoshi+Standard Robots compound ROS control system (Cartesian/joint space + emergency stop); Modbus TCP/serial industrial comms (Siemens/Mitsubishi PLC); remote <strong>CATL</strong> production line integration, 5 core changes delivered in 2 weeks."></p>
-                <div class="timeline-tags"><span>C++</span><span>C# WinForms</span><span>ROS</span><span>Modbus</span><span>PLC</span><span>CATL</span></div></div></div>
-
-            <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-date" data-zh="2025.07 — 2026.03" data-en="Jul 2025 — Mar 2026"></div><div class="timeline-content">
-                <span class="timeline-badge" data-zh="兼职" data-en="Part-time"></span>
-                <h3 data-zh="企业导师（兼职）" data-en="Corporate Mentor (Part-time)"></h3>
-                <div class="timeline-company" data-zh="湘潭贝一科技有限公司" data-en="Xiangtan BeiYi Technology Co."></div>
-                <p data-zh="在担任 Java 研发工程师和梅卡曼德软件工程师的同时，持续以<strong>兼职企业导师</strong>身份为湘潭贝一科技提供线上教学支持。负责指导湘潭大学学生解决实际项目中的技术问题，传授工业级软件开发经验与 AI 工程化实践。" data-en="While working as Java R&D Engineer and Software Engineer, continuously served as <strong>part-time corporate mentor</strong> for Xiangtan BeiYi Technology. Guided Xiangtan University students through real-world technical challenges, sharing industrial software development experience and AI engineering practices."></p>
-                <div class="timeline-tags"><span>Mentoring</span><span>Teaching</span><span>AI Engineering</span></div></div></div>
-
-            <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-date" data-zh="2025.07 — 2026.01" data-en="Jul 2025 — Jan 2026"></div><div class="timeline-content">
-                <h3 data-zh="Java 研发工程师" data-en="Java R&D Engineer"></h3>
-                <div class="timeline-company" data-zh="岳麓山前沿交叉科学技术创新中心 · 仿真研究所（院士工作站）" data-en="Yuelushan Frontier Science Center · Simulation Institute (Academician Workstation)"></div>
-                <p data-zh="驻场某军工单位，推进国家级大型作战仿真推演系统联合研发。物理隔离环境下遵循瀑布模型，协作完成需求规格说明书、总体技术方案设计及测试设计说明书。Java 后端 + Vue 前端联合调试，Redis 缓存优化，VMware 虚拟化部署。跨单位联合调测，通过多轮军方评审与第三方专项测试。" data-en="Stationed at a military unit, co-developing national-level combat simulation system. Followed waterfall model in air-gapped environment, co-authored SRS, technical design, and test design documents. Java + Vue integration, Redis caching, VMware deployment. Cross-unit joint testing, passed multiple defense reviews and third-party audits."></p>
-                <div class="timeline-tags"><span>Java</span><span>Vue</span><span>Redis</span><span data-zh="涉密项目" data-en="Classified"></span><span data-zh="军方评审" data-en="Defense Review"></span></div></div></div>
-
-            <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-date" data-zh="2025.04 — 2025.06" data-en="Apr 2025 — Jun 2025"></div><div class="timeline-content">
-                <h3 data-zh="AI 实习生" data-en="AI Intern"></h3>
-                <div class="timeline-company" data-zh="湘潭贝一科技有限公司 · AI 研发部" data-en="Xiangtan BeiYi Technology · AI R&D"></div>
-                <p data-zh="湘潭市政府智能办公助手项目：FastAPI 后端二次封装框架 + WebMix（Vue3+ElementUI）前端，ComfyUI 构建节点实现文生图/图生图等多模态功能。独立负责数据库设计→后端接口→前端页面全流程开发。数字人广告机嵌入式平台部署调试。湘潭工匠日向政府嘉宾及群众讲解产品，参观超 1000 人次。" data-en="Xiangtan City Government intelligent office assistant: FastAPI backend framework + WebMix (Vue3+ElementUI) frontend, ComfyUI multimodal image generation. Independently handled full-stack dev from DB design to frontend. Digital human advertising machine embedded deployment. Presented to 1000+ visitors at Xiangtan Craftsman Day."></p>
-                <div class="timeline-tags"><span>FastAPI</span><span>ComfyUI</span><span>Vue3</span><span data-zh="多模态" data-en="Multimodal"></span></div></div></div>
-
-            <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-date" data-zh="2024.11 — 2025.01" data-en="Nov 2024 — Jan 2025"></div><div class="timeline-content">
-                <h3 data-zh="嵌入式软件初级工程师" data-en="Jr. Embedded SW Engineer"></h3>
-                <div class="timeline-company" data-zh="中易腾达科技股份有限公司 · 核心研发部" data-en="ITON Technology · Core R&D"></div>
-                <p data-zh="面向对象 C 语言，蓝牙 + HID 协议嵌入式产品核心开发。主导 HID 数据接收解析，STM32 全型号适配。Keil/IAR 全流程调试，核心通信模块稳定性 99.9%+。沉淀 10+ 高复用模块，团队重复工作量降低 30%+。J-Link + 逻辑分析仪解决 20+ 协议及硬件兼容性问题。" data-en="Object-oriented C, Bluetooth + HID protocol embedded product development. Led HID data reception/parsing, full STM32 adaptation. Keil/IAR full debugging, core module stability 99.9%+. Created 10+ reusable modules, reduced team duplication by 30%+. J-Link + logic analyzer solved 20+ protocol/hardware issues."></p>
-                <div class="timeline-tags"><span>C</span><span>STM32</span><span>Bluetooth/HID</span><span>Keil/IAR</span></div></div></div>
-
-            <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-date" data-zh="2024.07 — 2024.09" data-en="Jul 2024 — Sep 2024"></div><div class="timeline-content">
-                <h3 data-zh="AI 工程师实习生" data-en="AI Engineer Intern"></h3>
-                <div class="timeline-company" data-zh="湘潭贝一科技有限公司 · AI 研发部" data-en="Xiangtan BeiYi Technology · AI R&D"></div>
-                <p data-zh="ChatGLM4 + LangChain + Tool Calling 构建数字人教辅系统，替代 P-Tuning/Fine-Tuning。Scrum/Agile 推进研发，优化 WebSocket 实时交互，支撑 5000+ 用户。调研 Graph RAG、Agent 架构等 10+ 技术方案并输出选型报告。湘潭大学夏令营应用，活跃度+30%、留存率 75%。" data-en="ChatGLM4 + LangChain + Tool Calling digital human tutoring system. Scrum/Agile development, optimized WebSocket real-time interaction, supporting 5000+ users. Researched 10+ tech solutions (Graph RAG, Agent architecture) and produced evaluation reports. Used in XTU summer camp, +30% activity, 75% retention."></p>
-                <div class="timeline-tags"><span>ChatGLM4</span><span>LangChain</span><span>Graph RAG</span><span>Agile</span></div></div></div>
-        </div>
+<!-- [ 04 ] EXPERIENCE -->
+<section class="section section-dark" id="experience" data-section="experience">
+    <div class="container">
+        <div class="section-header"><span class="section-number">[ 04 ]</span><h2>EXPERIENCE</h2><div class="section-line"></div></div>
+        <div class="timeline" data-bind="experience.list"></div>
     </div>
 </section>
 
-<!-- ========== [ 05 ] PROJECTS ========== -->
-<section class="section" id="projects">
-    <div class="container"><div class="section-header"><span class="section-number">[ 05 ]</span><h2>PROJECTS</h2><div class="section-line"></div></div>
-        <div class="works-grid">
-
-            <!-- 1 -->
-            <div class="work-card"><div class="work-card-header"><span class="work-icon"><i class="fas fa-graduation-cap"></i></span><div><h3 data-zh="AI 生产力导师 — 数字人教辅系统" data-en="AI Productivity Tutor — Digital Human Teaching System"></h3><span class="work-badge" data-zh="国家级大创 · ¥20,000" data-en="National Innovation · ¥20K"></span></div></div>
-                <p data-zh="基于 <strong>ChatGLM3/4 + LangChain + Tool Calling</strong> 的多智能体教学系统。从 P-Tuning/Fine-Tuning 到 Agent-Tuning 的技术演进。<strong>FastAPI + WebSocket</strong> 实时交互，前端 WebMix（Vue3+ElementUI），MySQL 数据库。Scrum/Agile 推进研发。" data-en="Multi-agent teaching system based on <strong>ChatGLM3/4 + LangChain + Tool Calling</strong>. Evolved from P-Tuning/Fine-Tuning to Agent-Tuning. <strong>FastAPI + WebSocket</strong> real-time, WebMix (Vue3+ElementUI) frontend, MySQL DB. Scrum/Agile."></p>
-                <p class="work-result"><i class="fas fa-trophy"></i> <span data-zh="支撑 5000+ 用户 | 留存率 75% | 活跃度 +30% | 2500+ 好评 | 挑战杯省银奖 | 软著 1 项" data-en="5000+ users | 75% retention | +30% activity | 2500+ positive reviews | Challenge Cup Provincial Silver | 1 Copyright"></span></p>
-                <div class="work-tags"><span>LangChain</span><span>ChatGLM3/4</span><span>Agent-Tuning</span><span>WebSocket</span><span>FastAPI</span></div></div>
-
-            <!-- 2 -->
-            <div class="work-card"><div class="work-card-header"><span class="work-icon"><i class="fas fa-industry"></i></span><div><h3 data-zh="LLM 燃气轮机风险识别系统" data-en="LLM Gas Turbine Risk Identification System"></h3><span class="work-badge">EI Paper</span></div></div>
-                <p data-zh="在「阿里大模型成功下矿」背景下，结合 <strong>LangChain + ChatGPT-4 API</strong> 搭建数据仿真与智能分析平台。插件自动调用处理工业风险场景，<strong>响应时间 <2 秒</strong>，MySQL 安全存储。" data-en="Under the industry milestone of 'Alibaba LLM going underground', built data simulation & intelligent analysis platform with <strong>LangChain + ChatGPT-4 API</strong>. Auto plugin invocation for industrial risk scenarios, <strong>response <2s</strong>, MySQL secure storage."></p>
-                <p class="work-result"><i class="fas fa-scroll"></i> <span data-zh="EI 期刊论文发表" data-en="EI Journal Paper Published"></span></p>
-                <div class="work-tags"><span>LangChain</span><span>ChatGPT-4 API</span><span>LLM Agent</span><span data-zh="工业 IoT" data-en="Industrial IoT"></span><span>EI Paper</span></div></div>
-
-            <!-- 3 -->
-            <div class="work-card"><div class="work-card-header"><span class="work-icon"><i class="fas fa-plug"></i></span><div><h3 data-zh="统一 MCP 服务器架构" data-en="Unified MCP Server Architecture"></h3><span class="work-badge" data-zh="万方论文" data-en="Wanfang Paper"></span></div></div>
-                <p data-zh="面向教学全生命周期的<strong>跨平台 MCP 协议服务器</strong>。包含工具注册、资源发现、上下文管理等核心模块，支持<strong>插件化扩展</strong>第三方工具接入，定义了完整协议接口规范。" data-en="<strong>Cross-platform MCP protocol server</strong> for full teaching lifecycle. Includes tool registration, resource discovery, context management modules. Supports <strong>plugin-based</strong> third-party tool integration with complete protocol specification."></p>
-                <p class="work-result"><i class="fas fa-scroll"></i> <span data-zh="万方论文发表" data-en="Wanfang Paper Published"></span></p>
-                <div class="work-tags"><span>MCP</span><span>Python</span><span data-zh="架构设计" data-en="Architecture"></span><span data-zh="工具集成" data-en="Tool Integration"></span><span data-zh="论文" data-en="Paper"></span></div></div>
-
-            <!-- 4 -->
-            <div class="work-card"><div class="work-card-header"><span class="work-icon"><i class="fas fa-leaf"></i></span><div><h3 data-zh="水上莲藕收集与清洗机器人" data-en="Lotus Root Harvesting & Cleaning Robot"></h3><span class="work-badge" data-zh="国创 ¥20,000 · 国际专利" data-en="National Innovation ¥20K · Intl Patent"></span></div></div>
-                <p data-zh="<strong>STM32F103</strong> 嵌入式控制 + <strong>YOLOv3</strong> 迁移模型训练（<strong>3000+</strong> 张数据集打标签，数据增强，准确率 <strong>90%</strong>）+ Vue3/FastAPI 实时可视化 + 宝塔面板部署。" data-en="<strong>STM32F103</strong> embedded control + <strong>YOLOv3</strong> transfer learning (<strong>3000+</strong> annotated images, data augmentation, <strong>90%</strong> accuracy) + Vue3/FastAPI real-time visualization + Baota deployment."></p>
-                <p class="work-result"><i class="fas fa-trophy"></i> <span data-zh="国际授权专利 1 项 | 机创校一等奖 | ICAN 省二 | 机器人大赛国三" data-en="1 International Patent | Mech Innovation 1st Prize | ICAN Provincial Silver | Robotics Comp National Bronze"></span></p>
-                <div class="work-tags"><span>STM32</span><span>YOLOv3</span><span>ROS</span><span>Vue3/FastAPI</span><span data-zh="专利" data-en="Patent"></span></div></div>
-
-            <!-- 5 -->
-            <div class="work-card"><div class="work-card-header"><span class="work-icon"><i class="fas fa-tree"></i></span><div><h3 data-zh="植保精灵——柑橘树健康监护机器人" data-en="Plant Guardian — Citrus Health Monitoring Robot"></h3><span class="work-badge" data-zh="省创 ¥10,000 · 专利" data-en="Provincial Innovation ¥10K · Patent"></span></div></div>
-                <p data-zh="<strong>STM32F103</strong> 嵌入式控制模块设计 + <strong>硬件焊接</strong> + <strong>FastCNN</strong> 图像识别（准确率 <strong>95%</strong>）。电控负责人，负责嵌入式控制、硬件及图像识别系统集成。" data-en="<strong>STM32F103</strong> embedded control module design + <strong>hardware soldering</strong> + <strong>FastCNN</strong> image recognition (<strong>95%</strong> accuracy). Electronics lead, responsible for embedded control, hardware & vision system integration."></p>
-                <p class="work-result"><i class="fas fa-trophy"></i> <span data-zh="授权专利 1 项 | 3D 数字化省一等奖 | ICAN 省二 | 机器人大赛国二" data-en="1 Patent | 3D Digital Design Provincial 1st | ICAN Provincial Silver | Robotics Comp National Silver"></span></p>
-                <div class="work-tags"><span>STM32</span><span>FastCNN</span><span data-zh="硬件焊接" data-en="Hardware"></span><span data-zh="机器视觉" data-en="Vision"></span><span data-zh="专利" data-en="Patent"></span></div></div>
-
-            <!-- 6 -->
-            <div class="work-card"><div class="work-card-header"><span class="work-icon"><i class="fas fa-bolt"></i></span><div><h3 data-zh="电力专用北斗检测平台" data-en="BeiDou Detection Platform for Power Grid"></h3><span class="work-badge" data-zh="国家电网 · 北斗研究院" data-en="State Grid · BeiDou Institute"></span></div></div>
-                <p data-zh="DUT 及外场基地管理核心模块全栈开发。<strong>Vue3 + Spring Boot + MyBatis-Plus</strong>。<strong>Pinia</strong> 跨组件状态管理，解决多角色数据隔离。<strong>AI 辅助编程</strong>提升开发效率 30%+。" data-en="Full-stack development of DUT & field base management module. <strong>Vue3 + Spring Boot + MyBatis-Plus</strong>. <strong>Pinia</strong> state management, multi-role data isolation. <strong>AI-assisted coding</strong> boosted efficiency by 30%+."></p>
-                <p class="work-result"><i class="fas fa-check-circle"></i> <span data-zh="高可用演示原型交付 · AI 辅助全流程" data-en="High-availability prototype delivered · AI-assisted full workflow"></span></p>
-                <div class="work-tags"><span>Vue3</span><span>Spring Boot</span><span>MyBatis-Plus</span><span>Pinia</span><span data-zh="北斗" data-en="BeiDou"></span></div></div>
-
-            <!-- Copyright list -->
-            <div class="work-card work-card-list"><div class="work-card-header"><span class="work-icon"><i class="fas fa-registered"></i></span><div><h3 data-zh="计算机软件著作权（5 项）" data-en="Software Copyrights (5)"></h3></div></div>
-                <ul class="work-list">
-                    <li data-zh="<strong>AI 生产力导师</strong> — LLM Agent 智能教学辅助系统" data-en="<strong>AI Productivity Tutor</strong> — LLM Agent intelligent teaching system"></li>
-                    <li data-zh="<strong>个人智能学习与测评平台</strong> — 自适应学习路径 + 知识掌握度评估" data-en="<strong>Personal Intelligent Learning Platform</strong> — Adaptive learning paths + knowledge assessment"></li>
-                    <li data-zh="<strong>智考 AI 系统</strong> — 智能考试与刷题平台" data-en="<strong>SmartExam AI</strong> — Intelligent exam & practice platform"></li>
-                    <li data-zh="<strong>翰墨智韵 AI 系统</strong> — 基于原有书籍进行 AI 时代的内容改写与数字化" data-en="<strong>Hanmo Zhiyun AI</strong> — AI-era rewriting & digitization of classic books"></li>
-                    <li data-zh="<strong>FastBoot X 系统</strong> — Python 快速开发平台框架" data-en="<strong>FastBoot X</strong> — Python rapid development framework"></li>
-                </ul></div>
-        </div>
+<!-- [ 05 ] PROJECTS -->
+<section class="section" id="projects" data-section="projects">
+    <div class="container">
+        <div class="section-header"><span class="section-number">[ 05 ]</span><h2>PROJECTS</h2><div class="section-line"></div></div>
+        <div class="works-grid" data-bind="projects.list"></div>
     </div>
 </section>
 
-<!-- ========== [ 06 ] GITHUB ========== -->
-<section class="section section-dark" id="github">
-    <div class="container"><div class="section-header"><span class="section-number">[ 06 ]</span><h2>GITHUB</h2><div class="section-line"></div></div>
-        <div class="github-profile-card"><div class="gh-avatar"><i class="fab fa-github"></i></div><div class="gh-info"><h3><a href="https://github.com/TianMingXTU" target="_blank">TianMingXTU</a></h3><p data-zh="30 个仓库 · AI Agent · LLM 工具 · 嵌入式 · 学习工具" data-en="30 repositories · AI Agent · LLM Tools · Embedded · Learning Tools"></p></div></div>
-        <div class="repo-grid">
-            <a href="https://github.com/TianMingXTU/CSF" target="_blank" class="repo-card"><div class="repo-header"><i class="fas fa-code-branch"></i>CSF</div><p class="repo-desc">Python</p><div class="repo-lang"><span class="lang-dot" style="background:#3572A5"></span>Python</div></a>
-            <a href="https://github.com/TianMingXTU/nowcoder-pkm-tracker" target="_blank" class="repo-card"><div class="repo-header"><i class="fas fa-code-branch"></i>nowcoder-pkm-tracker</div><p class="repo-desc" data-zh="牛客刷题自动追踪·导出 Markdown/Obsidian" data-en="Nowcoder practice tracker · Markdown/Obsidian export"></p><div class="repo-lang"><span class="lang-dot" style="background:#f7df1e"></span>JavaScript</div></a>
-            <a href="https://github.com/TianMingXTU/dialecticforge" target="_blank" class="repo-card"><div class="repo-header"><i class="fas fa-code-branch"></i>dialecticforge</div><p class="repo-desc">Python</p><div class="repo-lang"><span class="lang-dot" style="background:#3572A5"></span>Python</div></a>
-            <a href="https://github.com/TianMingXTU/fastbootX" target="_blank" class="repo-card"><div class="repo-header"><i class="fas fa-code-branch"></i>fastbootX</div><p class="repo-desc" data-zh="FastBoot 快速开发平台" data-en="FastBoot rapid dev platform"></p><div class="repo-lang"><span class="lang-dot" style="background:#3572A5"></span>Python</div></a>
-            <a href="https://github.com/TianMingXTU/AI_tutor" target="_blank" class="repo-card"><div class="repo-header"><i class="fas fa-code-branch"></i>AI_tutor</div><p class="repo-desc" data-zh="AI 智能教学辅助系统" data-en="AI intelligent tutoring system"></p><div class="repo-lang"><span class="lang-dot" style="background:#3572A5"></span>Python</div></a>
-            <a href="https://github.com/TianMingXTU/mini-celery" target="_blank" class="repo-card"><div class="repo-header"><i class="fas fa-code-branch"></i>mini-celery</div><p class="repo-desc" data-zh="Python 分布式任务队列" data-en="Python distributed task queue"></p><div class="repo-lang"><span class="lang-dot" style="background:#3572A5"></span>Python</div></a>
-            <a href="https://github.com/TianMingXTU/KnowPaper_cline" target="_blank" class="repo-card"><div class="repo-header"><i class="fas fa-code-branch"></i>KnowPaper_cline</div><p class="repo-desc" data-zh="论文知识库工具" data-en="Paper knowledge base tool"></p><div class="repo-lang"><span class="lang-dot" style="background:#3572A5"></span>Python</div></a>
-            <a href="https://github.com/TianMingXTU/QuizMind" target="_blank" class="repo-card"><div class="repo-header"><i class="fas fa-code-branch"></i>QuizMind</div><p class="repo-desc">Python</p><div class="repo-lang"><span class="lang-dot" style="background:#3572A5"></span>Python</div></a>
-            <a href="https://github.com/TianMingXTU/dosomepractice" target="_blank" class="repo-card"><div class="repo-header"><i class="fas fa-code-branch"></i>dosomepractice</div><p class="repo-desc">TypeScript</p><div class="repo-lang"><span class="lang-dot" style="background:#3178c6"></span>TypeScript</div></a>
-        </div>
-        <div class="gh-cta"><a href="https://github.com/TianMingXTU?tab=repositories" target="_blank" class="btn btn-outline"><i class="fab fa-github"></i> <span data-zh="查看全部 30 个仓库" data-en="View All 30 Repositories"></span></a></div>
+<!-- [ 06 ] GITHUB -->
+<section class="section section-dark" id="github" data-section="github">
+    <div class="container">
+        <div class="section-header"><span class="section-number">[ 06 ]</span><h2>GITHUB</h2><div class="section-line"></div></div>
+        <div data-bind="github.all"></div>
     </div>
 </section>
 
-<!-- ========== [ 07 ] BLOG ========== -->
-<section class="section" id="blog">
-    <div class="container"><div class="section-header"><span class="section-number">[ 07 ]</span><h2>CSDN · 深度学习客</h2><div class="section-line"></div></div>
-        <div class="blog-stats-bar"><div class="blog-stat"><span class="blog-stat-num">154</span><span class="blog-stat-label">原创</span></div><div class="blog-stat"><span class="blog-stat-num">18,372</span><span class="blog-stat-label">粉丝</span></div><div class="blog-stat"><span class="blog-stat-num">488K</span><span class="blog-stat-label">访问</span></div><div class="blog-stat"><span class="blog-stat-num">2,397</span><span class="blog-stat-label">获赞</span></div><div class="blog-stat"><span class="blog-stat-num">3,045</span><span class="blog-stat-label">收藏</span></div></div>
-        <div class="blog-grid">
-            <a href="https://blog.csdn.net/m0_64357419/article/details/153419713" target="_blank" class="blog-card"><div class="blog-date">2025.10</div><h3 data-zh="「智慧培育场」：AI 时代的教育重构" data-en="'Wisdom Cultivation Field': Education Reform in AI Era"></h3><p data-zh="教育范式转变——从知识消费者到意义创造者。" data-en="Paradigm shift — from knowledge consumers to meaning creators."></p><div class="blog-meta"><span><i class="far fa-eye"></i> 894</span></div></a>
-            <a href="https://blog.csdn.net/m0_64357419/article/details/153114646" target="_blank" class="blog-card"><div class="blog-date">2025.10</div><h3 data-zh="三元对抗学习法" data-en="Triadic Adversarial Learning"></h3><p data-zh="三 AI 角色构建认知角斗场，五幕剧式对抗体验。" data-en="3-AI-role cognitive arena, five-act adversarial experience."></p><div class="blog-meta"><span><i class="far fa-eye"></i> 362</span></div></a>
-            <a href="https://blog.csdn.net/m0_64357419/article/details/148219737" target="_blank" class="blog-card"><div class="blog-date">2025.05</div><h3 data-zh="ChatGPT 与认知科学" data-en="ChatGPT & Cognitive Science"></h3><p data-zh="LLM 与人类认知交互本质。3,745 阅读。" data-en="LLM-human cognitive interaction essentials. 3,745 views."></p><div class="blog-meta"><span><i class="far fa-eye"></i> 3,745</span></div></a>
-        </div>
-        <div class="blog-cta"><a href="https://blog.csdn.net/m0_64357419" target="_blank" class="btn btn-outline"><i class="fas fa-arrow-right"></i> <span data-zh="全部 154 篇文章" data-en="All 154 Articles"></span></a></div>
+<!-- [ 07 ] BLOG -->
+<section class="section" id="blog" data-section="blog">
+    <div class="container">
+        <div class="section-header"><span class="section-number">[ 07 ]</span><h2 data-bind="text:blog.title">CSDN · 深度学习客</h2><div class="section-line"></div></div>
+        <div data-bind="blog.all"></div>
     </div>
 </section>
 
-<!-- ========== [ 08 ] CONTACT ========== -->
-<section class="section section-dark" id="contact">
-    <div class="container"><div class="section-header"><span class="section-number">[ 08 ]</span><h2>CONTACT</h2><div class="section-line"></div></div>
-        <div class="contact-grid">
-            <div class="contact-info">
-                <div class="contact-item"><div class="contact-icon-wrap"><i class="fas fa-envelope"></i></div><div><h4>EMAIL</h4><a href="mailto:qintianming511@gmail.com">qintianming511@gmail.com</a></div></div>
-                <div class="contact-item"><div class="contact-icon-wrap"><i class="fas fa-phone"></i></div><div><h4>PHONE</h4><a href="tel:19152142770">191-5214-2770</a></div></div>
-                <div class="contact-item"><div class="contact-icon-wrap"><i class="fas fa-blog"></i></div><div><h4>CSDN</h4><a href="https://blog.csdn.net/m0_64357419" target="_blank">深度学习客</a></div></div>
-                <div class="contact-item"><div class="contact-icon-wrap"><i class="fab fa-github"></i></div><div><h4>GITHUB</h4><a href="https://github.com/TianMingXTU" target="_blank">TianMingXTU</a></div></div>
-            </div>
-            <form class="contact-form" id="contactForm">
-                <div class="form-group"><input type="text" id="formName" placeholder=" " required><label for="formName" data-zh="姓名" data-en="NAME"></label></div>
-                <div class="form-group"><input type="email" id="formEmail" placeholder=" " required><label for="formEmail">EMAIL</label></div>
-                <div class="form-group"><input type="text" id="formSubject" placeholder=" "><label for="formSubject" data-zh="主题" data-en="SUBJECT"></label></div>
-                <div class="form-group"><textarea id="formMessage" rows="5" placeholder=" " required></textarea><label for="formMessage" data-zh="消息" data-en="MESSAGE"></label></div>
-                <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-paper-plane"></i> <span data-zh="发送" data-en="SEND"></span></button>
-            </form>
-        </div>
+<!-- [ 08 ] CONTACT -->
+<section class="section section-dark" id="contact" data-section="contact">
+    <div class="container">
+        <div class="section-header"><span class="section-number">[ 08 ]</span><h2>CONTACT</h2><div class="section-line"></div></div>
+        <div data-bind="contact.all"></div>
     </div>
 </section>
 
-<footer class="footer"><div class="container footer-container"><div class="footer-links"><a href="https://blog.csdn.net/m0_64357419" target="_blank"><i class="fas fa-blog"></i> CSDN</a><a href="https://github.com/TianMingXTU" target="_blank"><i class="fab fa-github"></i> GitHub</a><a href="https://www.wolai.com/65n4jLtqU5QniV9jDsGTsC" target="_blank"><i class="fas fa-book"></i> <span data-zh="知识库" data-en="KB"></span></a></div><div class="footer-marquee"><span>> whoami: 覃会建</span><span class="separator">//</span><span>> gh: github.com/TianMingXTU</span></div><p class="footer-copy">&copy; 2025 覃会建 · LLM Software Engineer</p></div></footer>
+<!-- 页脚 -->
+<footer class="footer" id="footer" data-section="footer">
+    <div class="container footer-container" data-bind="footer.all"></div>
+</footer>
+
 <button id="backToTop" class="back-to-top"><i class="fas fa-chevron-up"></i></button>
+
+<!-- 3D 太阳系覆盖层 -->
+<div id="mode3d-overlay" class="mode-3d-overlay">
+    <div class="mode-3d-loading">
+        <span class="loader-prompt">$</span> initializing solar system<span class="loader-cursor">█</span>
+    </div>
+    <div class="mode-3d-hud">
+        <div class="mode-3d-hud-left"><span class="hud-dot"></span>SOLAR NAV · v2.0</div>
+        <div class="mode-3d-hud-right">
+            <span><i class="fas fa-mouse-pointer"></i> CLICK</span>
+            <span><i class="fas fa-arrows-alt"></i> DRAG</span>
+            <span><i class="fas fa-search-plus"></i> SCROLL</span>
+        </div>
+    </div>
+    <button id="btn3d-close" class="btn-3d-close" title="Exit 3D"><i class="fas fa-times"></i></button>
+    <div class="mode-3d-container" id="mode3d-container"></div>
+    <div class="mode-3d-hint"><i class="fas fa-circle"></i> drag to explore <i class="fas fa-circle"></i> click a planet to visit <i class="fas fa-circle"></i> scroll to zoom <i class="fas fa-circle"></i> esc to exit</div>
+</div>
+
+<!-- Three.js 依赖 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/renderers/CSS2DRenderer.js"></script>
+<!-- 3D 太阳系（依赖 THREE） -->
+<script src="3d-scene.js"></script>
+<!-- 站点配置和脚本 -->
+<script src="site-config.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

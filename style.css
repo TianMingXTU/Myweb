@@ -27,6 +27,11 @@
     --t:.32s cubic-bezier(.4,0,.2,1);
     --ts:.55s cubic-bezier(.4,0,.2,1);
     --nh:70px;
+    /* v2 新增 */
+    --space-xs:4px;--space-sm:8px;--space-md:16px;--space-lg:24px;--space-xl:40px;
+    --glow-g:0 0 20px rgba(0,230,160,.08);
+    --glow-purple:0 0 20px rgba(120,96,240,.08);
+    --ease-spring:cubic-bezier(.34,1.56,.64,1);
 }
 
 [data-theme="light"] {
@@ -44,10 +49,20 @@ a{color:inherit;text-decoration:none}
 ::selection{background:var(--accent);color:#06060e}
 ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg2)}
 ::-webkit-scrollbar-thumb{background:var(--border-l);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+
+/* === Section gradient separators (subtle, only between dark/light sections) === */
+.section-dark + .section::before,
+.section + .section-dark::before{
+    content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:60%;max-width:480px;height:1px;
+    background:linear-gradient(90deg,transparent,var(--border-l),transparent);
+}
 
 .container{max-width:1120px;margin:0 auto;padding:0 28px}
-.section{padding:120px 0;position:relative}
+.section{padding:120px 0;position:relative;scroll-margin-top:var(--nh)}
 .section-dark{background:var(--bg2)}
+.hero{scroll-margin-top:0}
 
 /* Scanline overlay for hero only */
 .hero::before{
@@ -56,8 +71,13 @@ a{color:inherit;text-decoration:none}
 }
 
 /* === Loader === */
-.loader{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .6s,visibility .6s}
+.loader{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .5s ease,visibility .5s}
 .loader.hidden{opacity:0;visibility:hidden}
+/* ponytail: content fade-in after loader hides */
+.loader.hidden ~ #particles-canvas,
+.loader.hidden ~ .navbar,
+.loader.hidden ~ .hero { opacity:0; animation:contentFadeIn .6s ease .3s forwards }
+@keyframes contentFadeIn { to { opacity:1 } }
 .loader-terminal{font-family:var(--mono);font-size:1.1rem}
 .loader-prompt{color:var(--accent);margin-right:8px}
 .loader-text{color:var(--text2)}
@@ -81,10 +101,9 @@ a{color:inherit;text-decoration:none}
 .nav-link:hover{color:var(--text);background:var(--accent-dim)}
 .nav-link.active{color:var(--accent)}.nav-link.active::after{width:50%}
 .nav-actions{display:flex;align-items:center;gap:6px}
-.lang-toggle{width:36px;height:36px;border-radius:var(--rs);background:var(--bg-surf);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-family:var(--mono);font-size:.72rem;transition:var(--t);display:flex;align-items:center;justify-content:center}
-.lang-toggle:hover{border-color:var(--accent);color:var(--accent)}
-.theme-toggle{width:36px;height:36px;border-radius:var(--rs);background:var(--bg-surf);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:.85rem;transition:var(--t);display:flex;align-items:center;justify-content:center}
-.theme-toggle:hover{border-color:var(--accent);color:var(--accent)}
+.lang-toggle,.theme-toggle,.nav-btn-3d{width:36px;height:36px;border-radius:var(--rs);background:var(--bg-surf);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:.85rem;transition:var(--t);display:flex;align-items:center;justify-content:center}
+.lang-toggle{font-family:var(--mono);font-size:.7rem}
+.lang-toggle:hover,.theme-toggle:hover{border-color:var(--accent);color:var(--accent)}
 .hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:8px}
 .hamburger span{width:20px;height:2px;background:var(--text);border-radius:2px;transition:var(--t)}
 
@@ -139,8 +158,11 @@ a{color:inherit;text-decoration:none}
 
 /* === SECTION HEADER === */
 .section-header{display:flex;align-items:center;gap:16px;margin-bottom:68px;flex-wrap:wrap}
-.section-number{font-family:var(--mono);font-size:.82rem;color:var(--accent);font-weight:600;opacity:.5}
-.section-header h2{font-size:1.8rem;font-weight:700;letter-spacing:.03em}
+.section-number{font-family:var(--mono);font-size:.85rem;color:var(--accent2);font-weight:700;opacity:.7;letter-spacing:.02em;position:relative;padding-left:14px}
+.section-number::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:5px;height:5px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2);animation:pulse 2.2s infinite}
+.section-header h2{font-size:1.8rem;font-weight:700;letter-spacing:.04em;position:relative}
+.section-header h2::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent);transition:width .8s var(--ease-spring)}
+.section-header.visible h2::after{width:100%}
 .section-line{flex:1;min-width:40px;height:1px;background:linear-gradient(90deg,var(--border-l),transparent)}
 
 /* === ABOUT BLOCKS === */
@@ -344,9 +366,76 @@ a{color:inherit;text-decoration:none}
 .back-to-top.visible{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
 .back-to-top:hover{transform:translateY(-4px) scale(1.1);box-shadow:0 0 28px var(--accent-g)}
 
+/* === 滚动进度条 === */
+.scroll-progress{position:fixed;top:0;left:0;height:2px;z-index:1001;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:0 2px 2px 0;width:0;transition:width .08s linear;pointer-events:none}
+.scroll-progress::after{content:'';position:absolute;right:0;top:-2px;width:40px;height:6px;background:inherit;filter:blur(6px);opacity:.6}
+
+/* === Hero 增强 === */
+.hero-title .hero-line1 .hu{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;position:relative;display:inline-block}
+.hero-title .hero-line1 .hu::after{display:none}
+
+/* 文字渐变色 span（JS 渲染用） */
+.text-grad{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* === 卡片极致玻璃效果 === */
+.strength-card:active,.work-card:active,.skill-category:active{transform:scale(.98)}
+.strength-card,.work-card,.skill-category,.repo-card,.blog-card,.timeline-content,.github-profile-card{backdrop-filter:blur(2px)}
+
+/* 卡面内发光边框—hover 时 */
+.strength-card::before,.work-card::before,.skill-category::before{content:'';position:absolute;inset:-1px;border-radius:inherit;background:linear-gradient(135deg,var(--accent),var(--accent2),transparent 50%);opacity:0;transition:opacity var(--t);z-index:-1;mask:linear-gradient(#fff,#fff) content-box,linear-gradient(#fff,#fff);-webkit-mask:linear-gradient(#fff,#fff) content-box,linear-gradient(#fff,#fff);mask-composite:exclude;-webkit-mask-composite:exclude;padding:1px}
+.strength-card:hover::before,.work-card:hover::before,.skill-category:hover::before{opacity:1}
+
+/* === 数字数据条（通用） === */
+.data-strip{display:flex;justify-content:center;gap:48px;flex-wrap:wrap;padding:32px 0;margin-top:48px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.data-item{text-align:center;font-family:var(--mono)}
+.data-num{display:block;font-size:1.8rem;font-weight:800;color:var(--accent);line-height:1.2}
+.data-num .data-plus{font-size:1rem;color:var(--accent2)}
+.data-label{display:block;font-size:.68rem;color:var(--text3);margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
+.data-item:hover .data-num{text-shadow:0 0 20px var(--accent-g)}
+
 /* === ANIMATIONS === */
 .fade-in{opacity:0;transform:translateY(30px);transition:opacity .65s cubic-bezier(.4,0,.2,1),transform .65s cubic-bezier(.4,0,.2,1)}
 .fade-in.visible{opacity:1;transform:translateY(0)}
+
+/* Stagger for grids (each child gets a small delay) */
+.strength-card, .work-card, .skill-category, .repo-card, .blog-card, .timeline-item, .about-block, .achievement-card, .data-strip {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity .6s cubic-bezier(.4,0,.2,1), transform .6s cubic-bezier(.4,0,.2,1), border-color var(--t), box-shadow var(--t);
+}
+.strength-card.visible, .work-card.visible, .skill-category.visible, .repo-card.visible,
+.blog-card.visible, .timeline-item.visible, .about-block.visible, .achievement-card.visible, .data-strip.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+/* subtle stagger for grids */
+.skills-grid > *:nth-child(2).visible,
+.strengths-grid > *:nth-child(2).visible,
+.works-grid > *:nth-child(2).visible,
+.repo-grid > *:nth-child(2).visible,
+.blog-grid > *:nth-child(2).visible,
+.blog-grid > *:nth-child(3).visible,
+.works-grid > *:nth-child(3).visible,
+.works-grid > *:nth-child(4).visible,
+.repo-grid > *:nth-child(4).visible,
+.repo-grid > *:nth-child(5).visible,
+.repo-grid > *:nth-child(6).visible,
+.repo-grid > *:nth-child(7).visible,
+.repo-grid > *:nth-child(8).visible,
+.repo-grid > *:nth-child(9).visible { transition-delay: .08s; }
+.skills-grid > *:nth-child(3).visible,
+.strengths-grid > *:nth-child(3).visible { transition-delay: .12s; }
+.skills-grid > *:nth-child(4).visible,
+.strengths-grid > *:nth-child(4).visible { transition-delay: .16s; }
+
+/* Hero badge pulsing dot (the status indicator) */
+.hero-badge{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.72rem;color:var(--text2);background:var(--bg-surf);border:1px solid var(--border);padding:5px 14px;border-radius:100px;margin-bottom:24px;width:fit-content}
+.badge-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--accent-g);animation:pulse 2.2s infinite;flex-shrink:0}
+@keyframes pulse{
+    0%   { box-shadow: 0 0 0 0 var(--accent-g); }
+    70%  { box-shadow: 0 0 0 10px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+}
 
 /* === RESPONSIVE === */
 @media(max-width:1100px){
@@ -417,6 +506,8 @@ a{color:inherit;text-decoration:none}
     .blog-card{padding:20px 18px}
     .contact-grid{grid-template-columns:1fr;gap:32px}
     .skills-radar-container{display:none}
+    .data-strip{gap:24px;padding:20px 0}
+    .data-num{font-size:1.3rem}
     .footer{padding:24px 0}
     .footer-marquee{font-size:.62rem;gap:10px}
     .footer-copy{font-size:.68rem}
@@ -468,4 +559,60 @@ a{color:inherit;text-decoration:none}
     .back-to-top{width:36px;height:36px;font-size:.85rem;bottom:16px;right:16px}
 }
 
-@media print{#particles-canvas,.navbar,.scroll-indicator,#backToTop,.hero-visual,#skillsRadar{display:none!important}body{background:#fff;color:#111}}
+/* === 3D 太阳系模式 === */
+.nav-btn-3d{width:36px;height:36px;border-radius:var(--rs);background:var(--bg-surf);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:.85rem;transition:var(--t);display:flex;align-items:center;justify-content:center}
+.nav-btn-3d:hover{border-color:var(--accent3);color:var(--accent3);background:rgba(240,96,48,.08)}
+.nav-btn-3d.active{background:var(--accent3);color:#06060e;border-color:var(--accent3)}
+.nav-btn-3d.active:hover{background:#ff7744;border-color:#ff7744;color:#06060e}
+
+/* 3D 太阳系覆盖层 */
+.mode-3d-overlay{position:fixed;inset:0;z-index:9000;background:#06060e;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility .8s ease;display:flex;align-items:center;justify-content:center}
+.mode-3d-overlay.active{opacity:1;visibility:visible}
+.mode-3d-overlay canvas{display:block}
+
+/* 加载提示 */
+.mode-3d-loading{font-family:var(--mono);font-size:1.05rem;color:var(--text2);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:10;transition:opacity .6s;display:flex;align-items:center;gap:6px;letter-spacing:.04em}
+.mode-3d-loading .loader-prompt{color:var(--accent)}
+.mode-3d-loading .loader-cursor{color:var(--accent);animation:blink .8s infinite;margin-left:2px}
+.mode-3d-overlay.active .mode-3d-loading{opacity:1}
+.mode-3d-overlay.loaded .mode-3d-loading{opacity:0;pointer-events:none}
+
+/* 3D 容器 */
+.mode-3d-container{width:100%;height:100%;position:relative}
+
+/* 顶部 HUD 条 */
+.mode-3d-hud{position:fixed;top:0;left:0;right:0;z-index:9010;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;opacity:0;transition:opacity .8s;background:linear-gradient(180deg,rgba(6,6,14,.5),transparent)}
+.mode-3d-overlay.active .mode-3d-hud{opacity:1;transition-delay:.6s}
+.mode-3d-hud-left{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:.65rem;color:rgba(136,136,184,.4);letter-spacing:.06em}
+.mode-3d-hud-left .hud-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:pulse 1.8s infinite}
+.mode-3d-hud-right{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.6rem;color:rgba(136,136,184,.25)}
+.mode-3d-hud-right span{display:inline-flex;align-items:center;gap:4px}
+
+/* 关闭按钮 */
+.btn-3d-close{position:fixed;top:16px;right:20px;z-index:9020;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:rgba(136,136,184,.5);cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:all .3s;opacity:0;backdrop-filter:blur(8px);pointer-events:none}
+.mode-3d-overlay.active .btn-3d-close{opacity:1;transition-delay:.6s;pointer-events:auto}
+.btn-3d-close:hover{background:rgba(255,255,255,.12);color:#fff;transform:scale(1.08)}
+
+/* 底部操作提示 */
+.mode-3d-hint{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:9010;font-family:var(--mono);font-size:.6rem;color:rgba(136,136,184,.2);letter-spacing:.08em;white-space:nowrap;transition:opacity 1.2s;opacity:0;text-transform:uppercase}
+.mode-3d-overlay.active .mode-3d-hint{opacity:1;transition-delay:1.5s}
+.mode-3d-hint i{color:rgba(136,136,184,.15);margin:0 6px}
+
+/* 行星标签 (CSS2DObject) */
+.planet-label{color:#8888b8;font-family:'JetBrains Mono',monospace;font-size:11px;white-space:nowrap;pointer-events:none;user-select:none;text-shadow:0 0 12px rgba(0,0,0,.9);background:rgba(6,6,14,.55);padding:2px 10px;border-radius:4px;border:1px solid rgba(255,255,255,.06);backdrop-filter:blur(4px)}
+
+/* 太阳标签 */
+.sun-label{text-align:center;pointer-events:none;user-select:none}
+.sun-label .sun-name{display:block;font-size:20px;font-weight:800;color:#ff8844;text-shadow:0 0 30px rgba(255,136,68,.5),0 0 60px rgba(255,136,68,.2);letter-spacing:.02em}
+.sun-label .sun-title{display:block;font-size:10px;color:#8888b8;font-family:'JetBrains Mono',monospace;text-shadow:0 0 16px rgba(0,0,0,.8);margin-top:2px}
+.sun-label::after{content:'';display:block;width:40px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,136,68,.4),transparent);margin:6px auto 0}
+
+@media(max-width:768px){
+    .planet-label{font-size:9px;padding:1px 6px}
+    .sun-label .sun-name{font-size:15px}
+    .sun-label .sun-title{font-size:8px}
+    .mode-3d-hint{font-size:.55rem;bottom:16px}
+    .btn-3d-close{top:12px;right:12px;width:34px;height:34px;font-size:.9rem}
+}
+
+@media print{.mode-3d-overlay{display:none!important}}

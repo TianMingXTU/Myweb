@@ -1,32 +1,482 @@
 /* ===================================================================
-   script.js v3 — 交互增强引擎
+   script.js v4 — 内容渲染 + 交互引擎
    ===================================================================
-   所有内容直接写在 HTML 中，此脚本只负责：
-   粒子背景 / 打字机 / 主题切换 / 滚动动画 / 项目过滤
-   雷达图 / 计数器 / 表单 / 导航
+   所有页面内容由 site-config.js 渲染，本脚本只负责：
+   - 8 个 section 渲染器 (hero/about/strengths/skills/exp/projects/github/blog/contact/footer)
+   - 中英切换 / 主题切换 / 粒子 / 打字机 / 滚动 / 雷达 / 表单
    =================================================================== */
 
 (function () {
     'use strict';
 
-    /* =================================================================
-       1. 加载动画
-       ================================================================= */
-    (function initLoader() {
-        const loader = document.getElementById('loader');
+    const CFG = window.SITE_CONFIG;
+    if (!CFG) { console.error('site-config.js not loaded'); return; }
+
+    /* =========================================================
+       工具函数
+       ========================================================= */
+    const _qs = (s, p) => (p || document).querySelector(s);
+    const _qsa = (s, p) => Array.from((p || document).querySelectorAll(s));
+    const esc = s => String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+    /** 取中英字段，zh/en 形式时按当前 lang 取；字符串直接返回 */
+    function pick(field) {
+        if (field == null) return '';
+        if (typeof field === 'string') return field;
+        if (typeof field === 'object' && (field.zh || field.en)) {
+            return field[SiteApp.lang] || field.zh || field.en || '';
+        }
+        return String(field);
+    }
+
+    /** 字符串数组 → tag span */
+    function tagsHTML(tags) {
+        if (!tags) return '';
+        return tags.map(t => `<span>${esc(typeof t === 'object' ? pick(t) : t)}</span>`).join('');
+    }
+
+    /* =========================================================
+       SiteApp — 全局状态
+       ========================================================= */
+    const SiteApp = {
+        lang: localStorage.getItem('site-lang') || 'zh',
+        theme: localStorage.getItem('theme') || 'dark',
+
+        /** 渲染整页（启动时调用一次） */
+        render() {
+            renderNav();
+            renderHero();
+            renderAbout();
+            renderStrengths();
+            renderSkills();
+            renderRadar();           // 雷达放 skills 末尾
+            renderExperience();
+            renderProjects();
+            renderGitHub();
+            renderBlog();
+            renderContact();
+            renderFooter();
+            // 重渲染后让 scroll 观察器重新观察新增的节点
+            if (SiteApp.observeAnimations) SiteApp.observeAnimations();
+        },
+
+        /** 切换语言时调用：重新渲染所有容器 */
+        setLang(lang) {
+            this.lang = lang;
+            document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+            localStorage.setItem('site-lang', lang);
+            const btn = _qs('#langToggle');
+            if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+            this.render();
+        },
+
+        /** 主题切换 */
+        setTheme(t) {
+            this.theme = t;
+            document.documentElement.setAttribute('data-theme', t);
+            localStorage.setItem('theme', t);
+            const icon = _qs('#themeToggle i');
+            if (icon) icon.className = t === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+            // 雷达图重绘
+            if (window.drawRadarChart) setTimeout(window.drawRadarChart, 150);
+        },
+
+        observeAnimations: null, // 在 initScrollAnimations 中赋值
+    };
+    window.SiteApp = SiteApp;
+
+    /* =========================================================
+       1. NAV
+       ========================================================= */
+    function renderNav() {
+        const menu = _qs('#navMenu');
+        if (!menu) return;
+        menu.innerHTML = CFG.nav.links.map(l => {
+            return `<a href="${esc(l.href)}" class="nav-link">${esc(l.label)}</a>`;
+        }).join('');
+    }
+
+    /* =========================================================
+       2. HERO
+       ========================================================= */
+    function renderHero() {
+        const sec = _qs('section[data-section="hero"]');
+        if (!sec) return;
+        const h = CFG.hero;
+        // Code window — handle both string and array lines
+        const linesHTML = h.codeWindow.lines.map(line => {
+            const parts = typeof line.v === 'string' ? [{ t: line.t, v: line.v }] : line.v;
+            const content = parts.map(part => {
+                if (typeof part === 'string') return esc(part);
+                return `<span class="${esc(part.t)}">${esc(part.v)}</span>`;
+            }).join('');
+            if (line.t === 'cm') return `<span class="cm">${content}</span>`;
+            return content;
+        }).join('\n');
+
+        sec.innerHTML = `
+            <div class="container hero-container">
+                <div class="hero-content">
+                    <div class="hero-badge">
+                        <span class="badge-dot"></span>
+                        <span>${esc(pick(h.badge))}</span>
+                    </div>
+                    <h1 class="hero-title">
+                        <span class="hero-line1">${pick(h.line1)}</span>
+                        <span class="hero-line2">${esc(pick(h.line2))}</span>
+                    </h1>
+                    <div class="hero-subtitle">
+                        <span class="typing-prefix">$</span>
+                        <span class="typing-text" id="typingText"></span>
+                        <span class="typing-cursor">|</span>
+                    </div>
+                    <p class="hero-desc">${pick(h.desc)}</p>
+                    <div class="hero-actions">
+                        ${h.actions.map(a =>
+                            `<a href="${esc(a.href)}" class="btn btn-${esc(a.variant)}">
+                                <i class="${esc(a.icon)}"></i> <span>${esc(pick(a.label))}</span>
+                            </a>`
+                        ).join('')}
+                    </div>
+                    <div class="hero-social">
+                        ${h.social.map(s =>
+                            `<a href="${esc(s.url)}" target="_blank" rel="noopener" class="social-icon" title="${esc(s.title)}">
+                                <i class="${esc(s.icon)}"></i>
+                            </a>`
+                        ).join('')}
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="code-window code-window-main">
+                        <div class="code-header">
+                            <span class="dot red"></span>
+                            <span class="dot yellow"></span>
+                            <span class="dot green"></span>
+                            <span class="code-title">${esc(h.codeWindow.file)}</span>
+                        </div>
+                        <div class="code-body">
+                            <pre><code>${linesHTML}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="scroll-indicator"><span>SCROLL</span><div class="scroll-arrow"><i class="fas fa-chevron-down"></i></div></div>
+        `;
+        // 重启打字机（用当前配置）
+        startTypewriter();
+    }
+
+    /* =========================================================
+       3. ABOUT
+       ========================================================= */
+    function renderAbout() {
+        const host = _qs('#about [data-bind="about.blocks"]');
+        if (!host) return;
+        host.innerHTML = CFG.about.blocks.map(b => `
+            <div class="about-block">
+                <div class="about-icon-big"><i class="${esc(b.icon)}"></i></div>
+                <div class="about-text-content">
+                    <h3>${esc(pick(b.title))}</h3>
+                    ${b.paragraphs.map(p => `<p>${pick(p)}</p>`).join('')}
+                </div>
+            </div>
+        `).join('') +
+        // 数据仪表盘
+        `<div class="data-strip">
+            ${CFG.achievements.map(a => `
+                <div class="data-item">
+                    <span class="data-num">${a.count}<span class="data-plus">${a.count >= 10 ? '+' : ''}</span></span>
+                    <span class="data-label">${esc(pick(a.label))}</span>
+                </div>
+            `).join('')}
+            <div class="data-item">
+                <span class="data-num">30<span class="data-plus">+</span></span>
+                <span class="data-label">GITHUB REPOS</span>
+            </div>
+        </div>`;
+    }
+
+    /* =========================================================
+       4. STRENGTHS
+       ========================================================= */
+    function renderStrengths() {
+        const host = _qs('#strengths .strengths-grid');
+        if (!host) return;
+        host.innerHTML = CFG.strengths.map(s => `
+            <div class="strength-card">
+                <div class="strength-icon"><i class="${esc(s.icon)}"></i></div>
+                <h3>${esc(pick(s.title))}</h3>
+                <p>${pick(s.desc)}</p>
+                <div class="strength-tags">${tagsHTML(s.tags)}</div>
+            </div>
+        `).join('');
+    }
+
+    /* =========================================================
+       5. SKILLS
+       ========================================================= */
+    function renderSkills() {
+        const host = _qs('#skills .skills-grid');
+        if (!host) return;
+        host.innerHTML = CFG.skills.map(cat => `
+            <div class="skill-category">
+                <div class="skill-cat-header"><i class="${esc(cat.icon)}"></i><h3>${esc(pick(cat.title))}</h3></div>
+                <div class="skill-items">
+                    ${cat.items.map(item => `
+                        <div class="skill-item" data-level="${item.level}">
+                            <div class="skill-info">
+                                <span class="skill-name">${esc(item.name)}</span>
+                                <span class="skill-level">${item.level}%</span>
+                            </div>
+                            <div class="skill-bar"><div class="skill-fill"></div></div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    /* =========================================================
+       6. EXPERIENCE
+       ========================================================= */
+    function renderExperience() {
+        const host = _qs('#experience .timeline');
+        if (!host) return;
+        host.innerHTML = CFG.experience.map(e => `
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">${esc(pick(e.period))}</div>
+                <div class="timeline-content">
+                    ${e.badge ? `<span class="timeline-badge">${esc(pick(e.badge))}</span>` : ''}
+                    <h3>${esc(pick(e.title))}</h3>
+                    <div class="timeline-company">${esc(pick(e.company))}</div>
+                    <p>${pick(e.desc)}</p>
+                    <div class="timeline-tags">${tagsHTML(e.tags)}</div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    /* =========================================================
+       7. PROJECTS
+       ========================================================= */
+    function renderProjects() {
+        const host = _qs('#projects .works-grid');
+        if (!host) return;
+        const list = CFG.projects.list.map(p => `
+            <div class="work-card">
+                <div class="work-card-header">
+                    <span class="work-icon"><i class="${esc(p.icon)}"></i></span>
+                    <div>
+                        <h3>${esc(pick(p.title))}</h3>
+                        <span class="work-badge">${esc(pick(p.badge))}</span>
+                    </div>
+                </div>
+                <p>${pick(p.desc)}</p>
+                <p class="work-result"><i class="${esc(p.result.icon)}"></i> <span>${esc(pick(p.result.text))}</span></p>
+                <div class="work-tags">${tagsHTML(p.tags)}</div>
+            </div>
+        `).join('');
+        const cp = CFG.projects.copyrights;
+        const cpList = cp.items.map(i => `<li>${pick(i)}</li>`).join('');
+        const copyrights = `
+            <div class="work-card work-card-list">
+                <div class="work-card-header">
+                    <span class="work-icon"><i class="${esc(cp.icon)}"></i></span>
+                    <div><h3>${esc(pick(cp.title))}</h3></div>
+                </div>
+                <ul class="work-list">${cpList}</ul>
+            </div>
+        `;
+        host.innerHTML = list + copyrights;
+    }
+
+    /* =========================================================
+       8. GITHUB
+       ========================================================= */
+    function renderGitHub() {
+        const host = _qs('#github [data-bind="github.all"]');
+        if (!host) return;
+        const g = CFG.github;
+        const profile = g.profile;
+        const repos = g.repos.map(r => `
+            <a href="${esc(r.url)}" target="_blank" rel="noopener" class="repo-card">
+                <div class="repo-header"><i class="fas fa-code-branch"></i>${esc(r.name)}</div>
+                <p class="repo-desc">${esc(pick(r.desc))}</p>
+                <div class="repo-lang">
+                    <span class="lang-dot" style="background:${esc(r.color)}"></span>${esc(r.lang)}
+                </div>
+            </a>
+        `).join('');
+        host.innerHTML = `
+            <div class="github-profile-card">
+                <div class="gh-avatar"><i class="fab fa-github"></i></div>
+                <div class="gh-info">
+                    <h3><a href="${esc(profile.url)}" target="_blank" rel="noopener">${esc(profile.name)}</a></h3>
+                    <p>${esc(pick(profile.desc))}</p>
+                </div>
+            </div>
+            <div class="repo-grid">${repos}</div>
+            <div class="gh-cta">
+                <a href="${esc(g.cta.url)}" target="_blank" rel="noopener" class="btn btn-outline">
+                    <i class="fab fa-github"></i> <span>${esc(pick(g.cta.label))}</span>
+                </a>
+            </div>
+        `;
+    }
+
+    /* =========================================================
+       9. BLOG
+       ========================================================= */
+    function renderBlog() {
+        const host = _qs('#blog [data-bind="blog.all"]');
+        if (!host) return;
+        const b = CFG.blog;
+        const stats = b.stats.map(s => `
+            <div class="blog-stat">
+                <span class="blog-stat-num">${esc(s.num)}</span>
+                <span class="blog-stat-label">${esc(pick(s.label))}</span>
+            </div>
+        `).join('');
+        const cards = b.posts.map(p => `
+            <a href="${esc(p.url)}" target="_blank" rel="noopener" class="blog-card">
+                <div class="blog-date">${esc(p.date)}</div>
+                <h3>${esc(pick(p.title))}</h3>
+                <p>${esc(pick(p.desc))}</p>
+                <div class="blog-meta"><span><i class="far fa-eye"></i> ${p.views.toLocaleString()}</span></div>
+            </a>
+        `).join('');
+        host.innerHTML = `
+            <div class="blog-stats-bar">${stats}</div>
+            <div class="blog-grid">${cards}</div>
+            <div class="blog-cta">
+                <a href="${esc(b.cta.url)}" target="_blank" rel="noopener" class="btn btn-outline">
+                    <i class="fas fa-arrow-right"></i> <span>${esc(pick(b.cta.label))}</span>
+                </a>
+            </div>
+        `;
+        // blog section title（中英）
+        const title = _qs('#blog .section-header h2');
+        if (title) title.textContent = b.title;
+    }
+
+    /* =========================================================
+       10. CONTACT
+       ========================================================= */
+    function renderContact() {
+        const host = _qs('#contact [data-bind="contact.all"]');
+        if (!host) return;
+        const c = CFG.contact;
+        const items = c.items.map(i => `
+            <div class="contact-item">
+                <div class="contact-icon-wrap"><i class="${esc(i.icon)}"></i></div>
+                <div>
+                    <h4>${esc(i.label)}</h4>
+                    <a href="${esc(i.href)}" target="_blank" rel="noopener">${esc(pick(i.value))}</a>
+                </div>
+            </div>
+        `).join('');
+        const f = c.form;
+        const fields = f.fields.map(fd => {
+            if (fd.type === 'textarea') {
+                return `
+                    <div class="form-group">
+                        <textarea id="${esc(fd.id)}" rows="5" placeholder=" " ${fd.required ? 'required' : ''}></textarea>
+                        <label for="${esc(fd.id)}">${esc(pick(fd.label))}</label>
+                    </div>
+                `;
+            }
+            return `
+                <div class="form-group">
+                    <input type="${esc(fd.type)}" id="${esc(fd.id)}" placeholder=" " ${fd.required ? 'required' : ''}>
+                    <label for="${esc(fd.id)}">${esc(pick(fd.label))}</label>
+                </div>
+            `;
+        }).join('');
+        host.innerHTML = `
+            <div class="contact-grid">
+                <div class="contact-info">${items}</div>
+                <form class="contact-form" id="contactForm">
+                    ${fields}
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-paper-plane"></i> <span>${esc(pick(f.submit))}</span>
+                    </button>
+                </form>
+            </div>
+        `;
+        bindContactForm();
+    }
+
+    function bindContactForm() {
+        const form = _qs('#contactForm');
+        if (!form) return;
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            const name = _qs('#formName')?.value || '',
+                  email = _qs('#formEmail')?.value || '',
+                  subj = _qs('#formSubject')?.value || '',
+                  msg = _qs('#formMessage')?.value || '';
+            if (!msg) return;
+            const btn = form.querySelector('button[type="submit"]');
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> opening...';
+            btn.disabled = true;
+            // ponytail: mailto fallback — no backend needed, opens user's email client
+            const body = encodeURIComponent('来自: ' + name + ' (' + email + ')\n\n' + msg);
+            const subject = encodeURIComponent(subj || ('来自 ' + (name || '访客') + ' — 覃会建的个人网站'));
+            window.open('mailto:' + CFG.profile.email + '?subject=' + subject + '&body=' + body, '_blank');
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fas fa-check"></i> ' + (SiteApp.lang === 'zh' ? '邮件客户端已打开' : 'Email client opened');
+                btn.style.background = '#28a745';
+                btn.style.borderColor = '#28a745';
+                setTimeout(() => {
+                    btn.innerHTML = orig;
+                    btn.style.background = '';
+                    btn.style.borderColor = '';
+                    btn.disabled = false;
+                    form.reset();
+                }, 3000);
+            }, 800);
+        });
+    }
+
+    /* =========================================================
+       11. FOOTER
+       ========================================================= */
+    function renderFooter() {
+        const host = _qs('#footer [data-bind="footer.all"]');
+        if (!host) return;
+        const f = CFG.footer;
+        const links = f.links.map(l =>
+            `<a href="${esc(l.href)}" target="_blank" rel="noopener">
+                <i class="${esc(l.icon)}"></i> ${esc(pick(l.label))}
+            </a>`
+        ).join('');
+        const marquee = f.marquee.map((m, i) =>
+            i % 2 === 1 ? `<span class="separator">${esc(m)}</span>` : `<span>${esc(m)}</span>`
+        ).join('');
+        host.innerHTML = `
+            <div class="footer-links">${links}</div>
+            <div class="footer-marquee">${marquee}</div>
+            <p class="footer-copy">${esc(f.copy)}</p>
+        `;
+    }
+
+    /* =========================================================
+       12. 加载动画
+       ========================================================= */
+    function initLoader() {
+        const loader = _qs('#loader');
         const textEl = loader?.querySelector('.loader-text');
         if (!loader || !textEl) return;
-
         const bootLines = [
             'Loading system modules...',
-            'Initializing particle engine...',
             'Mounting config filesystem...',
-            'Compiling profile data...',
-            'Starting developer interface...',
             'Welcome, 覃会建.'
         ];
         let idx = 0;
-
         function typeLine() {
             if (idx >= bootLines.length) {
                 loader.classList.add('hidden');
@@ -35,28 +485,27 @@
             }
             const line = bootLines[idx];
             let ci = 0;
-
             function typeChar() {
                 if (ci <= line.length) {
                     textEl.textContent = line.substring(0, ci);
                     ci++;
-                    setTimeout(typeChar, 20 + Math.random() * 30);
+                    setTimeout(typeChar, 18 + Math.random() * 28);
                 } else {
                     idx++;
-                    setTimeout(typeLine, 300);
+                    setTimeout(typeLine, 280);
                 }
             }
             typeChar();
         }
         document.body.style.overflow = 'hidden';
         typeLine();
-    })();
+    }
 
-    /* =================================================================
-       2. 粒子背景 Canvas
-       ================================================================= */
-    (function initParticles() {
-        const canvas = document.getElementById('particles-canvas');
+    /* =========================================================
+       13. 粒子背景
+       ========================================================= */
+    function initParticles() {
+        const canvas = _qs('#particles-canvas');
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
         let particles = [];
@@ -122,31 +571,28 @@
         }
 
         function frame() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            particles.forEach(p => { p.update(); p.draw(); });
-            connect();
+            try {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => { p.update(); p.draw(); });
+                connect();
+            } catch(e) { /* canvas not available */ }
             requestAnimationFrame(frame);
         }
         frame();
 
-        document.addEventListener('mousemove', (e) => { mx = e.clientX; my = e.clientY; });
+        document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
         window.addEventListener('resize', () => { resize(); init(); });
-    })();
+    }
 
-    /* =================================================================
-       3. 打字机效果
-       ================================================================= */
-    (function initTypewriter() {
-        const te = document.getElementById('typingText');
+    /* =========================================================
+       14. 打字机
+       ========================================================= */
+    let twTimer = null;
+    function startTypewriter() {
+        if (twTimer) { clearTimeout(twTimer); twTimer = null; }
+        const te = _qs('#typingText');
         if (!te) return;
-        const phrases = [
-            'LLM Software Engineer',
-            '大模型软件工程师',
-            'LangChain & LangGraph',
-            'RAG & Agent 架构',
-            'Python & Java & TS',
-            'AGI Explorer',
-        ];
+        const phrases = CFG.hero.typingPhrases;
         let pi = 0, ci = 0, deleting = false, speed = 80;
 
         function tick() {
@@ -162,40 +608,49 @@
                 if (ci === 0) { deleting = false; pi = (pi + 1) % phrases.length; speed = 400; }
                 else speed = 25 + Math.random() * 30;
             }
-            setTimeout(tick, speed);
+            twTimer = setTimeout(tick, speed);
         }
-        setTimeout(tick, 600);
-    })();
+        twTimer = setTimeout(tick, 600);
+    }
 
-    /* =================================================================
-       4. 主题切换
-       ================================================================= */
-    (function initTheme() {
-        const btn = document.getElementById('themeToggle');
+    /* =========================================================
+       15. 主题切换
+       ========================================================= */
+    function initTheme() {
+        const btn = _qs('#themeToggle');
+        document.documentElement.setAttribute('data-theme', SiteApp.theme);
         const icon = btn?.querySelector('i');
-        const theme = localStorage.getItem('theme') || 'dark';
-        document.documentElement.setAttribute('data-theme', theme);
-        if (icon) icon.className = theme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+        if (icon) icon.className = SiteApp.theme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
         if (btn) {
             btn.addEventListener('click', () => {
-                const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-                document.documentElement.setAttribute('data-theme', t);
-                localStorage.setItem('theme', t);
-                if (icon) icon.className = t === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
-                // Redraw radar chart if visible
-                if (window.drawRadarChart) setTimeout(window.drawRadarChart, 150);
+                SiteApp.setTheme(SiteApp.theme === 'dark' ? 'light' : 'dark');
             });
         }
-    })();
+    }
 
-    /* =================================================================
-       5. 导航栏滚动效果
-       ================================================================= */
-    (function initNav() {
-        const navbar = document.getElementById('navbar');
-        const backBtn = document.getElementById('backToTop');
-        const sections = document.querySelectorAll('section[id]');
-        const navLinks = document.querySelectorAll('.nav-link');
+    /* =========================================================
+       16. 中英切换
+       ========================================================= */
+    function initLang() {
+        const btn = _qs('#langToggle');
+        if (!btn) return;
+        btn.textContent = SiteApp.lang === 'zh' ? 'EN' : '中文';
+        document.documentElement.lang = SiteApp.lang === 'zh' ? 'zh-CN' : 'en';
+        btn.addEventListener('click', () => {
+            SiteApp.setLang(SiteApp.lang === 'zh' ? 'en' : 'zh');
+            // 重新初始化滚动观察（DOM 节点换了）
+            setTimeout(() => SiteApp.observeAnimations && SiteApp.observeAnimations(), 50);
+        });
+    }
+
+    /* =========================================================
+       17. 导航栏 + 平滑滚动 + 移动菜单
+       ========================================================= */
+    function initNav() {
+        const navbar = _qs('#navbar');
+        const backBtn = _qs('#backToTop');
+        const sections = _qsa('section[id]');
+        const navLinks = _qsa('.nav-link');
 
         window.addEventListener('scroll', () => {
             const sy = window.scrollY;
@@ -207,102 +662,40 @@
             navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + current));
         });
 
-        if (backBtn) {
-            backBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-        }
+        if (backBtn) backBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
-        // 汉堡菜单
-        const ham = document.getElementById('hamburger');
-        const menu = document.getElementById('navMenu');
+        const ham = _qs('#hamburger');
+        const menu = _qs('#navMenu');
         if (ham && menu) {
             ham.addEventListener('click', () => { ham.classList.toggle('open'); menu.classList.toggle('open'); });
-            menu.querySelectorAll('.nav-link').forEach(l => l.addEventListener('click', () => {
-                ham.classList.remove('open'); menu.classList.remove('open');
-            }));
+            // 用事件委托，新渲染的 nav 链接也能触发关闭
+            document.addEventListener('click', e => {
+                if (e.target.closest('.nav-link') && menu.classList.contains('open')) {
+                    ham.classList.remove('open'); menu.classList.remove('open');
+                }
+            });
         }
-    })();
+    }
 
-    /* =================================================================
-       6. 平滑滚动
-       ================================================================= */
-    document.querySelectorAll('a[href^="#"]').forEach(a => {
-        a.addEventListener('click', function (e) {
-            const href = this.getAttribute('href');
-            if (href === '#') return;
-            const target = document.querySelector(href);
-            if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
-        });
+    // 平滑滚动（用事件委托，新渲染的链接也能用）
+    document.addEventListener('click', e => {
+        const a = e.target.closest('a[href^="#"]');
+        if (!a) return;
+        const href = a.getAttribute('href');
+        if (href === '#') return;
+        const target = document.querySelector(href);
+        if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
     });
 
-    /* =================================================================
-       7. 项目过滤
-       ================================================================= */
-    (function initProjectFilter() {
-        const filterBtns = document.querySelectorAll('.projects-filter .filter-btn');
-        const projectCards = document.querySelectorAll('.project-card');
-
-        filterBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                filterBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                const filter = btn.dataset.filter;
-                projectCards.forEach(card => {
-                    if (filter === 'all' || card.dataset.category === filter) {
-                        card.style.display = '';
-                        card.style.opacity = '0';
-                        card.style.transform = 'translateY(20px)';
-                        requestAnimationFrame(() => {
-                            card.style.opacity = '1';
-                            card.style.transform = 'translateY(0)';
-                        });
-                    } else {
-                        card.style.display = 'none';
-                    }
-                });
-            });
-        });
-    })();
-
-    /* =================================================================
-       8. 中英双语切换
-       ================================================================= */
-    (function initLang() {
-        var btn = document.getElementById('langToggle');
-        if (!btn) return;
-        var currentLang = localStorage.getItem('site-lang') || 'zh';
-        function apply(lang) {
-            document.querySelectorAll('[data-zh][data-en]').forEach(function(el) {
-                var val = el.getAttribute('data-' + lang);
-                if (val) el.innerHTML = val;
-            });
-            btn.textContent = lang === 'zh' ? 'EN' : '中文';
-            document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
-            localStorage.setItem('site-lang', lang);
-            currentLang = lang;
-        }
-        btn.addEventListener('click', function() {
-            apply(currentLang === 'zh' ? 'en' : 'zh');
-        });
-        apply(currentLang);
-    })();
-
-    /* =================================================================
-       9. 技能雷达图 (Canvas)
-       ================================================================= */
-    (function initRadar() {
-        const canvas = document.getElementById('skillsRadar');
+    /* =========================================================
+       18. 技能雷达图
+       ========================================================= */
+    function renderRadar() {
+        const canvas = _qs('#skillsRadar');
         if (!canvas) return;
 
         window.drawRadarChart = function () {
-            const radarData = [
-                { label: 'Python', value: 92 },
-                { label: 'Java', value: 88 },
-                { label: 'LLM/Agent', value: 88 },
-                { label: '嵌入式', value: 85 },
-                { label: 'CV/YOLO', value: 82 },
-                { label: 'CUDA/HPC', value: 78 },
-            ];
-
+            const radarData = CFG.radar;
             const ctx = canvas.getContext('2d');
             const dpr = window.devicePixelRatio || 1;
             const size = 400;
@@ -326,7 +719,6 @@
 
             ctx.clearRect(0, 0, size, size);
 
-            // 网格
             for (let l = 1; l <= levels; l++) {
                 const r = (radius / levels) * l;
                 ctx.beginPath();
@@ -342,7 +734,6 @@
                 ctx.stroke();
             }
 
-            // 轴线
             for (let i = 0; i < count; i++) {
                 const angle = -Math.PI / 2 + i * angleStep;
                 ctx.beginPath();
@@ -353,7 +744,6 @@
                 ctx.stroke();
             }
 
-            // 数据填充
             ctx.beginPath();
             for (let i = 0; i <= count; i++) {
                 const idx = i % count;
@@ -373,7 +763,6 @@
             ctx.lineWidth = 2;
             ctx.stroke();
 
-            // 数据点
             for (let i = 0; i < count; i++) {
                 const angle = -Math.PI / 2 + i * angleStep;
                 const r = (radarData[i].value / 100) * radius;
@@ -388,7 +777,6 @@
                 ctx.stroke();
             }
 
-            // 标签
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.font = '12px "JetBrains Mono", monospace';
@@ -402,30 +790,21 @@
             }
         };
 
-        // 等待渲染完成再画
         setTimeout(window.drawRadarChart, 800);
-    })();
+    }
 
-    /* =================================================================
-       9. 滚动触发动画 (Intersection Observer)
-       ================================================================= */
-    (function initScrollAnimations() {
-        const observer = new IntersectionObserver((entries) => {
+    /* =========================================================
+       19. 滚动动画
+       ========================================================= */
+    function initScrollAnimations() {
+        const observer = new IntersectionObserver(entries => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
                     entry.target.classList.add('visible');
-
-                    // 技能条填充
                     if (entry.target.classList.contains('skill-item')) {
                         const fill = entry.target.querySelector('.skill-fill');
                         if (fill) fill.style.setProperty('--level', entry.target.dataset.level);
                     }
-
-                    // 统计数字计数动画
-                    const counters = entry.target.querySelectorAll('.stat-number[data-target]');
-                    counters.forEach(el => animateCounter(el));
-
-                    // 雷达图容器可见时触发
                     if (entry.target.id === 'radarContainer' && window.drawRadarChart) {
                         setTimeout(window.drawRadarChart, 300);
                     }
@@ -433,62 +812,121 @@
             });
         }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
 
-        document.querySelectorAll('.fade-in, .skill-item, .stat-item, .achievement-card, .project-card, .blog-card, .timeline-item, .skill-category, .work-card').forEach(el => observer.observe(el));
-        const rc = document.getElementById('radarContainer');
-        if (rc) observer.observe(rc);
+        SiteApp.observeAnimations = function () {
+            _qsa('.skill-item, .timeline-item, .skill-category, .work-card, .strength-card, .blog-card, .repo-card, .about-block, .section-header, .data-strip').forEach(el => {
+                if (!el.classList.contains('visible')) observer.observe(el);
+            });
+            const rc = _qs('#radarContainer');
+            if (rc) observer.observe(rc);
+        };
+    }
 
-        function animateCounter(el) {
-            if (el.dataset.animated === 'true') return;
-            el.dataset.animated = 'true';
-            const target = parseInt(el.dataset.target);
-            if (isNaN(target) || target === 0) {
-                el.textContent = target || '0';
+    /* =========================================================
+       20. 3D 太阳系模式
+       ========================================================= */
+
+    /* — 滚动进度条 */
+    function initScrollProgress() {
+        var bar = document.createElement('div');
+        bar.className = 'scroll-progress';
+        document.body.appendChild(bar);
+        var ticking = false;
+        window.addEventListener('scroll', function() {
+            if (!ticking) {
+                requestAnimationFrame(function() {
+                    var h = document.documentElement;
+                    var pct = (h.scrollTop || document.body.scrollTop) /
+                        ((h.scrollHeight || document.body.scrollHeight) - h.clientHeight) * 100;
+                    bar.style.width = Math.min(pct, 100) + '%';
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        });
+    }
+
+    function init3DMode() {
+        const btn = _qs('#btn3d');
+        const closeBtn = _qs('#btn3d-close');
+        const overlay = _qs('#mode3d-overlay');
+        const container = _qs('#mode3d-container');
+        if (!btn || !overlay || !container) return;
+
+        let mod = null; // cached module reference
+
+        function enter3D() {
+            if (mod) return;
+            overlay.classList.add('active');
+            btn.classList.add('active');
+            document.body.style.overflow = 'hidden';
+
+            if (typeof THREE === 'undefined') {
+                overlay.querySelector('.mode-3d-loading').innerHTML =
+                    '<span style="color:var(--accent3)">✖</span> error: three.js failed to load. check connection.';
+                btn.classList.remove('active');
+                document.body.style.overflow = '';
                 return;
             }
-            const duration = 1800;
-            const start = performance.now();
 
-            function update(now) {
-                const p = Math.min((now - start) / duration, 1);
-                const eased = 1 - Math.pow(1 - p, 3);
-                el.textContent = Math.floor(eased * target);
-                if (p < 1) requestAnimationFrame(update);
-                else el.textContent = target;
-            }
-            requestAnimationFrame(update);
+            mod = true; // mark as entered
+            overlay.classList.add('loaded');
+
+            window.createSolarSystem(container, {
+                onNavigate: function(planetId) {
+                    var target = document.getElementById(planetId);
+                    if (target) target.scrollIntoView({ behavior: 'smooth' });
+                    exit3D();
+                },
+            });
         }
-    })();
 
-    /* =================================================================
-       10. 联系表单
-       ================================================================= */
-    (function initForm() {
-        const form = document.getElementById('contactForm');
-        if (!form) return;
-        form.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const btn = form.querySelector('button[type="submit"]');
-            const orig = btn.innerHTML;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
-            btn.disabled = true;
-            setTimeout(() => {
-                btn.innerHTML = '<i class="fas fa-check"></i> 已发送!';
-                btn.style.background = '#28a745';
-                btn.style.borderColor = '#28a745';
-                setTimeout(() => {
-                    btn.innerHTML = orig;
-                    btn.style.background = '';
-                    btn.style.borderColor = '';
-                    btn.disabled = false;
-                    form.reset();
-                }, 2500);
-            }, 1500);
+        function exit3D() {
+            if (!mod) return;
+            overlay.classList.remove('active', 'loaded');
+            btn.classList.remove('active');
+            document.body.style.overflow = '';
+            // 退场动画由 destroySolarSystem 内部处理
+            window.destroySolarSystem();
+            mod = null;
+            var loading = overlay.querySelector('.mode-3d-loading');
+            if (loading) loading.innerHTML =
+                '<span class="loader-prompt">$</span> initializing solar system<span class="loader-cursor">█</span>';
+        }
+        // 暴露给 3d-scene.js 飞近回调
+        window._exit3D = exit3D;
+
+        btn.addEventListener('click', enter3D);
+        if (closeBtn) closeBtn.addEventListener('click', exit3D);
+        // ESC 键退出
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && mod) exit3D();
         });
-    })();
+    }
 
-    /* =================================================================
-       11. Console 彩蛋
-       ================================================================= */
+    /* =========================================================
+       启动
+       ========================================================= */
+    function init() {
+        initLoader();
+        try { initParticles(); } catch(e) { /* canvas not supported */ }
+        initTheme();
+        initLang();
+        initNav();
+        try { initScrollAnimations(); } catch(e) { /* IntersectionObserver not available */ }
+        init3DMode();
+        initScrollProgress();
+        SiteApp.render();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+
+    /* =========================================================
+       控制台彩蛋
+       ========================================================= */
     console.log('%c 覃会建 ', 'background:#00d4aa;color:#0a0a0f;font-size:1.2rem;font-weight:bold;padding:8px 16px;border-radius:4px;font-family:monospace;');
     console.log('%c 大模型软件工程师 · LLM Software Engineer ', 'color:#9090b0;font-size:0.85rem;font-family:monospace;');
     console.log('%c 修改内容请编辑 site-config.js ', 'color:#606080;font-size:0.75rem;font-family:monospace;');
