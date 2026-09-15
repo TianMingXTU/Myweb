@@ -1,36 +1,72 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="覃会建 · LLM Software Engineer | 湘潭大学AI | LLM Agent · RAG · LangChain">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="覃会建 — 大模型软件研发工程师，现任南天信息软件工程师，负责企业级 LLM Agent 研发。湘潭大学 AI 本科 + 赫瑞-瓦特大学 MSc CS 在读。技术栈：LLM Agent、RAG、LangGraph、MCP。">
+    <meta name="keywords" content="覃会建, LLM, 大模型, LLM Agent, RAG, LangGraph, LangChain, MCP, PyTorch, Python, 软件工程师">
+    <meta name="author" content="覃会建">
+    <meta name="theme-color" content="#0b0b0d">
+    <meta name="color-scheme" content="dark light">
+    <meta name="format-detection" content="telephone=no">
+
+    <!-- Open Graph
+         ⚠️ 下面这几条是给爬虫的静态基线；site-config.js 的 seo 段
+         会在运行时按语言覆盖它们。改一处请同步另一处。 -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="覃会建 · 大模型软件研发工程师">
+    <meta property="og:description" content="企业级 LLM Agent 研发 · RAG · LangGraph · MCP —— 从嵌入式芯片到云端大模型的全栈技术链路。">
+    <meta property="og:locale" content="zh_CN">
+
     <title>覃会建 · 大模型软件研发工程师</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="favicon.svg">
+    <link rel="canonical" href="/">
+
+    <!-- 本地自托管字体（无跨境请求，EdgeOne 同源加速） -->
+    <link rel="preload" href="vendor/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="vendor/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="vendor/fonts/fonts.css">
+    <link rel="stylesheet" href="vendor/fa/all.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<!-- 加载动画 -->
-<div id="loader" class="loader"><div class="loader-content"><div class="loader-terminal"><span class="loader-prompt">$</span><span class="loader-text"></span><span class="loader-cursor">█</span></div></div></div>
+<!-- 启动动画 -->
+<div id="loader" class="loader">
+    <div class="loader-content">
+        <div class="loader-terminal"><span class="loader-prompt">$</span><span class="loader-text"></span><span class="loader-cursor">█</span></div>
+        <div class="loader-bar"><span></span></div>
+    </div>
+</div>
 
-<!-- 粒子背景 -->
-<canvas id="particles-canvas"></canvas>
+<!-- ① 背景层：技术图纸网格（固定层，z-index 最低） -->
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+<!-- 细网格叠加层（纯 CSS，成本为零） -->
+<div class="bg-grid-overlay" aria-hidden="true"></div>
+
+<!-- 滚动手感：顶部进度 + 右侧区块导轨 -->
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+<nav class="fx-rail" id="fxRail" aria-label="Section navigation"></nav>
 
 <!-- 顶部导航 -->
 <nav class="navbar" id="navbar">
     <div class="container nav-container">
-        <a href="#" class="nav-logo"><span class="lb">&lt;</span><span class="ln">Qin</span><span class="lb">/&gt;</span></a>
+        <a href="#home" class="nav-logo" id="navLogo" aria-label="Home"><span class="lb">&lt;</span><span class="ln">Qin</span><span class="lb">/&gt;</span></a>
         <div class="nav-menu" id="navMenu" data-bind="nav.links"></div>
         <div class="nav-actions">
+            <button id="cmdTrigger" class="cmd-trigger" title="命令面板 (Ctrl / ⌘ + K)">
+                <i class="fas fa-magnifying-glass"></i><kbd>K</kbd>
+            </button>
             <button id="langToggle" class="lang-toggle" title="Switch Language">EN</button>
-            <button id="themeToggle" class="theme-toggle"><i class="fas fa-moon"></i></button>
+            <button id="themeToggle" class="theme-toggle" title="Toggle Theme"><i class="fas fa-moon"></i></button>
             <button id="btn3d" class="nav-btn-3d" title="3D 太阳系"><i class="fas fa-globe-asia"></i></button>
-            <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+            <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
         </div>
     </div>
 </nav>
 
+<main>
 <!-- [ 00 ] HERO -->
 <section class="hero" id="home" data-section="hero"></section>
 
@@ -98,13 +134,14 @@
         <div data-bind="contact.all"></div>
     </div>
 </section>
+</main>
 
 <!-- 页脚 -->
 <footer class="footer" id="footer" data-section="footer">
     <div class="container footer-container" data-bind="footer.all"></div>
 </footer>
 
-<button id="backToTop" class="back-to-top"><i class="fas fa-chevron-up"></i></button>
+<button id="backToTop" class="back-to-top" aria-label="Back to top"><i class="fas fa-chevron-up"></i></button>
 
 <!-- 3D 太阳系覆盖层 -->
 <div id="mode3d-overlay" class="mode-3d-overlay">
@@ -112,7 +149,7 @@
         <span class="loader-prompt">$</span> initializing solar system<span class="loader-cursor">█</span>
     </div>
     <div class="mode-3d-hud">
-        <div class="mode-3d-hud-left"><span class="hud-dot"></span>SOLAR NAV · v2.0</div>
+        <div class="mode-3d-hud-left"><span class="hud-dot"></span>SOLAR NAV · v3.0</div>
         <div class="mode-3d-hud-right">
             <span><i class="fas fa-mouse-pointer"></i> CLICK</span>
             <span><i class="fas fa-arrows-alt"></i> DRAG</span>
@@ -124,14 +161,23 @@
     <div class="mode-3d-hint"><i class="fas fa-circle"></i> drag to explore <i class="fas fa-circle"></i> click a planet to visit <i class="fas fa-circle"></i> scroll to zoom <i class="fas fa-circle"></i> esc to exit</div>
 </div>
 
-<!-- Three.js 依赖 -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://unpkg.com/three@0.128.0/examples/js/renderers/CSS2DRenderer.js"></script>
-<!-- 3D 太阳系（依赖 THREE） -->
+<!-- ============ 本地依赖（无任何第三方 CDN，EdgeOne 同源） ============ -->
+<script src="vendor/three/three.min.js"></script>
+<script src="vendor/three/OrbitControls.js"></script>
+<script src="vendor/three/CSS2DRenderer.js"></script>
+<script src="vendor/post/CopyShader.js"></script>
+<script src="vendor/post/LuminosityHighPassShader.js"></script>
+<script src="vendor/post/EffectComposer.js"></script>
+<script src="vendor/post/RenderPass.js"></script>
+<script src="vendor/post/ShaderPass.js"></script>
+<script src="vendor/post/MaskPass.js"></script>
+<script src="vendor/post/UnrealBloomPass.js"></script>
+
+<!-- ============ 业务脚本 ============ -->
 <script src="3d-scene.js"></script>
-<!-- 站点配置和脚本 -->
 <script src="site-config.js"></script>
+<script src="bg-latent.js"></script>
+<script src="ui-fx.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

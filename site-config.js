@@ -8,47 +8,64 @@
 const SITE_CONFIG = {
   /* =========================================================
      1. profile · 基础档案
+     =========================================================
+     ⚠️ 这里曾经有一批 xxxEn 兄弟字段（nameEn / locationEn /
+     universityEn / majorEn / degreeEn …），看着像双语机制，
+     但 pick() 只认 { zh, en } 对象 —— 那几个字段从来没被读过，
+     改它们不会有任何效果。已全部删除。
+
+     中英内容统一写成 { zh, en }，参考 hero.badge / about.blocks / seo。
+
+     渲染位置：
+       name           页脚 marquee
+       nickname       左上角 Logo（<Qin/>）
+       status         首屏遥测条「当前雇主」
+       email / phone  联系区 + ⌘K 面板的复制动作
+       location       首屏遥测条
+       repoCount      关于我数据条 + GitHub 卡片
+       github         联系区 / 页脚 / ⌘K
+       githubDisplay  ⌘K 面板的提示文字
      ========================================================= */
   profile: {
     name: '覃会建',
-    nameEn: 'Qin Huijian',
     nickname: 'Qin',
-    title: '大模型软件研发工程师',
-    titleEn: 'LLM Software Engineer',
+    status: { zh: '南天信息 · 软件工程师', en: 'Software Engineer @ Nantian' },
     email: 'qintianming511@gmail.com',
     phone: '191-5214-2770',
-    location: '中国 · 广州',
-    locationEn: 'Guangzhou, China',
-    age: 24,
-    university: '湘潭大学（双一流）',
-    universityEn: 'Xiangtan University (Double First-Class)',
-    university2: '赫瑞-瓦特大学（QS 287）',
-    university2En: 'Heriot-Watt University (QS #287)',
-    major: '人工智能（A 类）',
-    majorEn: 'Artificial Intelligence (Class A)',
-    degree: '本科（BEng）',
-    degreeEn: 'Bachelor of Engineering',
-    degree2: 'MSc CS 在读',
-    degree2En: 'MSc CS (In Progress)',
-    gpgKey: '0xDEADBEEF',
+    location: { zh: '中国 · 广州', en: 'Guangzhou, China' },
+    repoCount: 30,
     github: 'https://github.com/TianMingXTU',
     githubDisplay: 'github.com/TianMingXTU',
+
+    /* 以下仅作档案备份，当前不参与渲染。
+       学历相关文案的实际出处是 hero.badge 与 about.blocks —— 
+       要改学历展示，请改那两处。 */
+    archive: {
+      university:  '湘潭大学（双一流）',
+      university2: '赫瑞-瓦特大学（QS 287）',
+      major:       '人工智能（A 类）',
+      degree:      '本科（BEng）',
+      degree2:     'MSc CS 在读',
+    },
   },
 
   /* =========================================================
      2. nav · 顶部导航
      ========================================================= */
   nav: {
+    /* goto：键盘和弦里的字母（按下 g 之后再按它跳到该区块）。
+       显式写出来而不是从 key 推导 —— strengths 和 skills 首字母都是 s，
+       自动去冲突的规则猜不出来，也会让用户猜不出来。 */
     links: [
-      { key: 'home',      label: 'HOME',     href: '#home' },
-      { key: 'about',     label: 'ABOUT',    href: '#about' },
-      { key: 'strengths', label: 'STRENGTHS',href: '#strengths' },
-      { key: 'skills',    label: 'STACK',    href: '#skills' },
-      { key: 'experience',label: 'EXP',      href: '#experience' },
-      { key: 'projects',  label: 'WORKS',    href: '#projects' },
-      { key: 'github',    label: 'GITHUB',   href: '#github' },
-      { key: 'blog',      label: 'BLOG',     href: '#blog' },
-      { key: 'contact',   label: 'CONTACT',  href: '#contact' },
+      { key: 'home',      goto: 'h', label: 'HOME',     href: '#home' },
+      { key: 'about',     goto: 'a', label: 'ABOUT',    href: '#about' },
+      { key: 'strengths', goto: 's', label: 'STRENGTHS',href: '#strengths' },
+      { key: 'skills',    goto: 'k', label: 'STACK',    href: '#skills' },
+      { key: 'experience',goto: 'e', label: 'EXP',      href: '#experience' },
+      { key: 'projects',  goto: 'p', label: 'WORKS',    href: '#projects' },
+      { key: 'github',    goto: 'g', label: 'GITHUB',   href: '#github' },
+      { key: 'blog',      goto: 'b', label: 'BLOG',     href: '#blog' },
+      { key: 'contact',   goto: 'c', label: 'CONTACT',  href: '#contact' },
     ],
   },
 
@@ -161,12 +178,16 @@ const SITE_CONFIG = {
             en: 'Through hands-on work at Mech-Mind (Tsinghua-affiliated robotics) and military simulation projects, identified gaps in systematic LLM engineering skills. Joined <strong>Dark Horse Programmer (Beijing)</strong> in Apr 2026 for a full-time AI LLM bootcamp, systematically filling gaps in RAG/Agent/MCP/LangGraph — building \'deep theory + solid engineering\'.',
           },
           {
-            zh: '专注<strong>大模型应用落地</strong>：LLM Agent 架构设计、RAG 检索增强生成、MCP 协议工具集成。熟练运用 <strong>Dify、Coze、RagFlow</strong> 等平台及 <strong>LangChain/LangGraph</strong> 框架。熟悉 Milvus、FAISS 向量数据库。深度使用 <strong>Claude Code、Hermes、Codex、Copilot</strong> 等 AI 编码工具。',
-            en: 'Focusing on <strong>LLM application deployment</strong>: Agent architecture, RAG, MCP tool integration. Proficient with <strong>Dify, Coze, RagFlow</strong> and <strong>LangChain/LangGraph</strong>. Experienced with Milvus, FAISS vector DBs. Deeply using <strong>Claude Code, Hermes, Codex, Copilot</strong>.',
+            zh: '2026 年 9 月入职<strong>南天信息（云南南天电子信息产业股份有限公司）</strong>，任软件工程师，负责<strong>企业级 LLM Agent 研发</strong>。在这里第一次把大模型能力接进真实的业务系统——不是做一个能跑通的 Demo，而是要让它在权限、审计、可观测性和效果评测上都能站得住。',
+            en: 'Joined <strong>Nantian Information (Yunnan Nantian Electronics)</strong> in Sep 2026 as a Software Engineer working on <strong>enterprise LLM agents</strong>. First time wiring LLM capabilities into real business systems — not a demo that runs, but something that holds up on permissions, auditing, observability and evaluation.',
           },
           {
-            zh: '理解 Transformer 架构与注意力机制，具备 PyTorch 模型搭建、微调及推理部署能力。未来发展意向：<strong>大模型软件研发工程师</strong>。',
-            en: 'Understand Transformer architecture & attention mechanisms. Capable of PyTorch model building, fine-tuning & deployment. Currently seeking: <strong>LLM Software Engineer</strong>.',
+            zh: '专注<strong>大模型应用落地</strong>：LLM Agent 架构设计、RAG 检索增强生成、MCP 协议工具集成。熟练运用 <strong>Dify、Coze、RagFlow</strong> 等平台及 <strong>LangChain/LangGraph</strong> 框架。熟悉 Milvus、FAISS 向量数据库。深度使用 <strong>Claude Code、Codex、Copilot</strong> 等 AI 编码工具。',
+            en: 'Focusing on <strong>LLM application deployment</strong>: Agent architecture, RAG, MCP tool integration. Proficient with <strong>Dify, Coze, RagFlow</strong> and <strong>LangChain/LangGraph</strong>. Experienced with Milvus, FAISS vector DBs. Deeply using <strong>Claude Code, Codex, Copilot</strong>.',
+          },
+          {
+            zh: '理解 Transformer 架构与注意力机制，具备 PyTorch 模型搭建、微调及推理部署能力。',
+            en: 'Understand Transformer architecture & attention mechanisms. Capable of PyTorch model building, fine-tuning & deployment.',
           },
         ],
       },
@@ -288,9 +309,33 @@ const SITE_CONFIG = {
   ],
 
   /* =========================================================
-     9. experience · 工作经历（7 条）
+     9. experience · 工作经历（8 条）
      ========================================================= */
   experience: [
+    {
+      period: { zh: '2026.09 — 至今', en: 'Sep 2026 — Present' },
+      current: true,
+      badge:  { zh: '在职', en: 'Current' },
+      title:  { zh: '软件工程师 · Agent 研发', en: 'Software Engineer · Agent R&D' },
+      company:{ zh: '南天信息（云南南天电子信息产业股份有限公司）· 国企', en: 'Nantian Information (Yunnan Nantian Electronics) · State-Owned' },
+      desc: {
+        zh: '面向国企客户的<strong>企业级 LLM Agent 平台</strong>研发，覆盖「知识接入 → 推理编排 → 工具调用 → 服务化交付」完整链路。' +
+            '<ul class="blist">' +
+            '<li><strong>RAG 知识库</strong>：多格式文档（PDF / Word / Excel）解析与语义切分，向量 + 关键词混合检索、多路召回与重排序，解决长文档跨段落语义断裂</li>' +
+            '<li><strong>多智能体编排</strong>：基于 LangGraph 构建可中断、可回溯的带状态工作流，负责任务规划、工具调度与人工审批节点接入</li>' +
+            '<li><strong>MCP 工具集成</strong>：按 MCP 协议把内部系统封装为可复用工具，插件化注册 + 权限隔离，让 Agent 与业务系统解耦</li>' +
+            '<li><strong>工程化</strong>：Agent 服务化部署、链路追踪与评测集建设，把"看起来能答"变成"可量化的召回率 / 准确率迭代"</li>' +
+            '</ul>',
+        en: 'Enterprise <strong>LLM Agent platform</strong> for state-owned enterprise clients — from knowledge ingestion to inference orchestration, tool calling and service delivery.' +
+            '<ul class="blist">' +
+            '<li><strong>RAG</strong>: multi-format parsing (PDF/Word/Excel), semantic chunking, hybrid vector + keyword retrieval with multi-recall and reranking — fixing cross-paragraph semantic breaks in long documents</li>' +
+            '<li><strong>Multi-agent orchestration</strong>: interruptible, resumable stateful workflows on LangGraph — task planning, tool dispatch and human-approval nodes</li>' +
+            '<li><strong>MCP integration</strong>: internal systems exposed as reusable MCP tools with plugin registration and permission isolation, decoupling agents from business systems</li>' +
+            '<li><strong>Engineering</strong>: agent service deployment, tracing and evaluation sets — turning \'it seems to answer well\' into measurable recall/accuracy iteration</li>' +
+            '</ul>',
+      },
+      tags: ['LangGraph', 'RAG', 'MCP', 'Prompt Engineering', { zh: '多智能体', en: 'Multi-Agent' }, { zh: '企业级平台', en: 'Enterprise' }],
+    },
     {
       period: { zh: '2026.04 — 2026.09', en: 'Apr 2026 — Sep 2026' },
       badge:  { zh: '培训', en: 'Training' },
@@ -366,10 +411,36 @@ const SITE_CONFIG = {
   ],
 
   /* =========================================================
-     10. projects · 项目作品（6 张 + 软著列表）
+     10. projects · 项目作品（9 张 + 软著列表）
      ========================================================= */
   projects: {
     list: [
+      {
+        icon: 'fas fa-sitemap',
+        title: { zh: '企业级 LLM Agent 平台', en: 'Enterprise LLM Agent Platform' },
+        badge: { zh: '南天信息 · 在职项目', en: 'Nantian Information · Current' },
+      desc: {
+        zh: '国企客户的 Agent 中台，把大模型能力接入既有业务系统。' +
+            '<ul class="blist">' +
+            '<li><strong>知识层</strong>：多格式文档解析 + 语义切分，向量与关键词混合检索、多路召回后重排序，缓解长文档的跨段落语义断裂</li>' +
+            '<li><strong>编排层</strong>：LangGraph 带状态工作流，支持中断恢复、条件分支与人工审批节点，任务规划与工具调度解耦</li>' +
+            '<li><strong>集成层</strong>：按 MCP 协议把内部系统封装成可复用工具，插件化注册 + 权限隔离</li>' +
+            '<li><strong>工程层</strong>：服务化部署、链路追踪与评测集建设，用可量化的召回率 / 准确率驱动迭代</li>' +
+            '</ul>',
+        en: 'An agent middle-platform that brings LLM capabilities into existing enterprise business systems.' +
+            '<ul class="blist">' +
+            '<li><strong>Knowledge</strong>: multi-format parsing + semantic chunking, hybrid vector/keyword retrieval with multi-recall and reranking to fix cross-paragraph semantic breaks</li>' +
+            '<li><strong>Orchestration</strong>: stateful LangGraph workflows with interrupt-resume, conditional branches and human-approval nodes; planning decoupled from tool dispatch</li>' +
+            '<li><strong>Integration</strong>: internal systems exposed as reusable MCP tools with plugin registration and permission isolation</li>' +
+            '<li><strong>Engineering</strong>: service deployment, tracing and evaluation sets driving measurable recall/accuracy iteration</li>' +
+            '</ul>',
+      },
+        result: {
+          icon: 'fas fa-shield-alt',
+          text: { zh: '知识接入 → 推理编排 → 工具调用 → 服务化交付 全链路打通', en: 'End-to-end: knowledge ingestion → orchestration → tool calling → service delivery' },
+        },
+        tags: ['LangGraph', 'RAG', 'MCP', { zh: '混合检索', en: 'Hybrid Retrieval' }, { zh: '企业级', en: 'Enterprise' }],
+      },
       {
         icon: 'fas fa-graduation-cap',
         title: { zh: 'AI 生产力导师 — 数字人教辅系统', en: 'AI Productivity Tutor — Digital Human Teaching System' },
@@ -601,17 +672,28 @@ const SITE_CONFIG = {
       '//',
       '> gh: github.com/TianMingXTU',
     ],
-    copy: '© 2025 覃会建 · LLM Software Engineer',
+    // {year} 由 script.js 在渲染时替换成当前年份，避免每年手动改
+    copy: '© {year} 覃会建 · LLM Software Engineer',
   },
 
   /* =========================================================
      15. seo
+     =========================================================
+     ⚠️ index.html 的 <head> 里有一份内容相同的静态 meta。
+     静态托管下爬虫最可靠的还是首屏 HTML，所以那份是"基线"，
+     不能删；这里的值由 applySeo() 在运行时覆盖，
+     作用是让浏览器标签标题也跟着中英切换。
+     >>> 改这里时，记得同步 index.html 的 <head>。 <<<
      ========================================================= */
   seo: {
-    title: '覃会建 · 大模型软件工程师',
-    titleEn: 'Qin Huijian · LLM Software Engineer',
-    description: '覃会建的个人网站 — 大模型软件工程师，专注于 LLM Agent、RAG、LangChain 技术栈。湘潭大学 AI 本科 + 赫瑞-瓦特大学 MSc CS 在读。',
-    descriptionEn: 'Personal website of Qin Huijian — LLM Software Engineer specializing in LLM Agents, RAG, and LangChain. XTU AI BEng + Heriot-Watt MSc CS in progress.',
+    title: {
+      zh: '覃会建 · 大模型软件研发工程师',
+      en: 'Qin Huijian · LLM Software Engineer',
+    },
+    description: {
+      zh: '覃会建 — 大模型软件研发工程师，现任南天信息软件工程师，负责企业级 LLM Agent 研发。湘潭大学 AI 本科 + 赫瑞-瓦特大学 MSc CS 在读。技术栈：LLM Agent、RAG、LangGraph、MCP。',
+      en: 'Qin Huijian — LLM Software Engineer at Nantian Information, building enterprise LLM agents. XTU AI BEng + Heriot-Watt MSc CS. Stack: LLM Agents, RAG, LangGraph, MCP.',
+    },
   },
 };
 

@@ -47,6 +47,7 @@
         /** 渲染整页（启动时调用一次） */
         render() {
             renderNav();
+            applySeo();
             renderHero();
             renderAbout();
             renderStrengths();
@@ -60,6 +61,9 @@
             renderFooter();
             // 重渲染后让 scroll 观察器重新观察新增的节点
             if (SiteApp.observeAnimations) SiteApp.observeAnimations();
+            // 表现层后置钩子：解码动画 / 数字滚动需要 DOM 已就位
+            if (window.FX && window.FX.onRender) window.FX.onRender();
+            startClock();
         },
 
         /** 切换语言时调用：重新渲染所有容器 */
@@ -77,8 +81,12 @@
             this.theme = t;
             document.documentElement.setAttribute('data-theme', t);
             localStorage.setItem('theme', t);
+            const meta = _qs('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', t === 'dark' ? '#0b0b0d' : '#fbfbfc');
             const icon = _qs('#themeToggle i');
             if (icon) icon.className = t === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+            // 背景着色器取的是 CSS 变量，切换后需重新读取
+            if (window.LatentBG) window.LatentBG.refresh();
             // 雷达图重绘
             if (window.drawRadarChart) setTimeout(window.drawRadarChart, 150);
         },
@@ -86,6 +94,29 @@
         observeAnimations: null, // 在 initScrollAnimations 中赋值
     };
     window.SiteApp = SiteApp;
+
+    /* =========================================================
+       0. SEO
+       =========================================================
+       index.html 的 <head> 里有一份静态 meta —— 静态托管下爬虫
+       最可靠的还是首屏 HTML，那份是基线，不能删。
+       这里再按当前语言覆盖一次，让浏览器标签标题也跟着中英切换。
+       改内容时两处要同步（见 site-config.js 的 seo 注释）。
+       ========================================================= */
+    function applySeo() {
+        const s = CFG.seo;
+        if (!s) return;
+        const zh = SiteApp.lang === 'zh';
+        const title = pick(s.title);
+        if (title) document.title = title;
+        const set = (sel, v) => {
+            const el = _qs(sel);
+            if (el && v) el.setAttribute('content', v);
+        };
+        set('meta[name="description"]',   pick(s.description));
+        set('meta[property="og:title"]',  title);
+        set('meta[property="og:locale"]', zh ? 'zh_CN' : 'en_US');
+    }
 
     /* =========================================================
        1. NAV
@@ -96,6 +127,9 @@
         menu.innerHTML = CFG.nav.links.map(l => {
             return `<a href="${esc(l.href)}" class="nav-link">${esc(l.label)}</a>`;
         }).join('');
+        // Logo 里的昵称来自配置；HTML 里的 "Qin" 是无脚本时的兜底
+        const logo = _qs('#navLogo .ln');
+        if (logo && CFG.profile && CFG.profile.nickname) logo.textContent = CFG.profile.nickname;
     }
 
     /* =========================================================
@@ -125,7 +159,7 @@
                     </div>
                     <h1 class="hero-title">
                         <span class="hero-line1">${pick(h.line1)}</span>
-                        <span class="hero-line2">${esc(pick(h.line2))}</span>
+                        <span class="hero-line2" data-decode>${esc(pick(h.line2))}</span>
                     </h1>
                     <div class="hero-subtitle">
                         <span class="typing-prefix">$</span>
@@ -146,6 +180,18 @@
                                 <i class="${esc(s.icon)}"></i>
                             </a>`
                         ).join('')}
+                    </div>
+                    <!-- 遥测条：把"实时状态"做成可核查的信息，而不是装饰。
+                         第二项是当前雇主 —— 招聘方扫一眼就知道你现在在哪、在做什么 -->
+                    <div class="hero-telemetry">
+                        <span class="tm-item"><i class="fas fa-location-dot"></i> ${esc(pick(CFG.profile.location) || 'Guangzhou, China')}</span>
+                        ${CFG.profile.status ? `
+                        <span class="tm-sep"></span>
+                        <span class="tm-item tm-now"><i class="fas fa-building"></i> ${esc(pick(CFG.profile.status))}</span>` : ''}
+                        <span class="tm-sep"></span>
+                        <span class="tm-item tm-clock"><i class="fas fa-clock"></i> <span id="tmClock">--:--:--</span></span>
+                        <span class="tm-sep"></span>
+                        <span class="tm-item tm-live"><span class="badge-dot"></span> ${SiteApp.lang === 'zh' ? '开放机会' : 'OPEN TO WORK'}</span>
                     </div>
                 </div>
                 <div class="hero-visual">
@@ -184,15 +230,16 @@
             </div>
         `).join('') +
         // 数据仪表盘
+        // 数据仪表盘（data-count 交给 FX.counter 做滚动动画）
         `<div class="data-strip">
             ${CFG.achievements.map(a => `
                 <div class="data-item">
-                    <span class="data-num">${a.count}<span class="data-plus">${a.count >= 10 ? '+' : ''}</span></span>
+                    <span class="data-num" data-count="${a.count}">${a.count}<span class="data-plus">${a.count >= 10 ? '+' : ''}</span></span>
                     <span class="data-label">${esc(pick(a.label))}</span>
                 </div>
             `).join('')}
             <div class="data-item">
-                <span class="data-num">30<span class="data-plus">+</span></span>
+                <span class="data-num" data-count="${CFG.profile.repoCount || 30}">${CFG.profile.repoCount || 30}<span class="data-plus">+</span></span>
                 <span class="data-label">GITHUB REPOS</span>
             </div>
         </div>`;
@@ -245,14 +292,15 @@
         const host = _qs('#experience .timeline');
         if (!host) return;
         host.innerHTML = CFG.experience.map(e => `
-            <div class="timeline-item">
+            <div class="timeline-item${e.current ? ' is-current' : ''}">
                 <div class="timeline-dot"></div>
-                <div class="timeline-date">${esc(pick(e.period))}</div>
+                <div class="timeline-date">${esc(pick(e.period))}${e.current
+                    ? `<span class="timeline-now">${SiteApp.lang === 'zh' ? '当前' : 'NOW'}</span>` : ''}</div>
                 <div class="timeline-content">
                     ${e.badge ? `<span class="timeline-badge">${esc(pick(e.badge))}</span>` : ''}
                     <h3>${esc(pick(e.title))}</h3>
                     <div class="timeline-company">${esc(pick(e.company))}</div>
-                    <p>${pick(e.desc)}</p>
+                    <div class="timeline-desc">${pick(e.desc)}</div>
                     <div class="timeline-tags">${tagsHTML(e.tags)}</div>
                 </div>
             </div>
@@ -274,7 +322,7 @@
                         <span class="work-badge">${esc(pick(p.badge))}</span>
                     </div>
                 </div>
-                <p>${pick(p.desc)}</p>
+                <div class="work-desc">${pick(p.desc)}</div>
                 <p class="work-result"><i class="${esc(p.result.icon)}"></i> <span>${esc(pick(p.result.text))}</span></p>
                 <div class="work-tags">${tagsHTML(p.tags)}</div>
             </div>
@@ -398,7 +446,7 @@
         host.innerHTML = `
             <div class="contact-grid">
                 <div class="contact-info">${items}</div>
-                <form class="contact-form" id="contactForm">
+                <form class="contact-form" id="contactForm" novalidate>
                     ${fields}
                     <button type="submit" class="btn btn-primary btn-block">
                         <i class="fas fa-paper-plane"></i> <span>${esc(pick(f.submit))}</span>
@@ -412,33 +460,85 @@
     function bindContactForm() {
         const form = _qs('#contactForm');
         if (!form) return;
+        const zh = () => SiteApp.lang === 'zh';
+        const toast = m => { if (window.FX && window.FX.toast) window.FX.toast(m); };
+
+        /* 表单带 novalidate：原生校验气泡是操作系统样式，
+           语言还可能跟页面不一致，放在这个视觉体系里很突兀。
+           这里自己校验，错误态用 --accent3（暗金）——既能被看见，
+           又不会像红色那样把整个版面拉出品牌色系。 */
+        const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        function mark(id, on) {
+            const el = _qs('#' + id);
+            if (el && el.parentElement) el.parentElement.classList.toggle('has-error', on);
+        }
+        function clearAll() {
+            ['formName', 'formEmail', 'formSubject', 'formMessage'].forEach(i => mark(i, false));
+        }
+        // 用户一开始改，就撤掉红色提示，不要一直挂着
+        form.addEventListener('input', e => {
+            if (e.target.parentElement) e.target.parentElement.classList.remove('has-error');
+        });
+
         form.addEventListener('submit', e => {
             e.preventDefault();
-            const name = _qs('#formName')?.value || '',
-                  email = _qs('#formEmail')?.value || '',
-                  subj = _qs('#formSubject')?.value || '',
-                  msg = _qs('#formMessage')?.value || '';
-            if (!msg) return;
+            const name  = (_qs('#formName')?.value    || '').trim(),
+                  email = (_qs('#formEmail')?.value   || '').trim(),
+                  subj  = (_qs('#formSubject')?.value || '').trim(),
+                  msg   = (_qs('#formMessage')?.value || '').trim();
+
+            // 原先这里是 `if (!msg) return;` —— 点了发送什么都不发生，
+            // 用户会以为页面坏了。任何"无响应"的交互都是 bug。
+            clearAll();
+            const problems = [];
+            if (!name)  { mark('formName', true);  problems.push(zh() ? '姓名' : 'Name'); }
+            if (!email) { mark('formEmail', true); problems.push(zh() ? '邮箱' : 'Email'); }
+            else if (!EMAIL_RE.test(email)) {
+                mark('formEmail', true);
+                problems.push(zh() ? '邮箱格式' : 'a valid email');
+            }
+            if (!msg)   { mark('formMessage', true); problems.push(zh() ? '消息' : 'Message'); }
+
+            if (problems.length) {
+                toast((zh() ? '请补充：' : 'Please provide: ') + problems.join('、'));
+                const firstBad = _qs('.form-group.has-error input, .form-group.has-error textarea');
+                if (firstBad) firstBad.focus();
+                return;
+            }
+
             const btn = form.querySelector('button[type="submit"]');
             const orig = btn.innerHTML;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> opening...';
             btn.disabled = true;
-            // ponytail: mailto fallback — no backend needed, opens user's email client
-            const body = encodeURIComponent('来自: ' + name + ' (' + email + ')\n\n' + msg);
-            const subject = encodeURIComponent(subj || ('来自 ' + (name || '访客') + ' — 覃会建的个人网站'));
-            window.open('mailto:' + CFG.profile.email + '?subject=' + subject + '&body=' + body, '_blank');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ' +
+                (zh() ? '正在打开邮件客户端…' : 'Opening mail client…');
+
+            // 无后端方案：拼 mailto 打开本机邮件客户端。
+            // 桌面端没配置邮件客户端的用户会"什么都看不到"，
+            // 所以同时用 toast 把邮箱地址报出来，让他能直接复制。
+            const body = encodeURIComponent(
+                (zh() ? '来自：' : 'From: ') + name + ' <' + email + '>\n\n' + msg);
+            const subject = encodeURIComponent(subj || (zh()
+                ? '来自 ' + name + ' — 覃会建的个人网站'
+                : 'From ' + name + ' — Qin Huijian\'s site'));
+            window.open('mailto:' + CFG.profile.email +
+                '?subject=' + subject + '&body=' + body, '_blank');
+
+            toast(zh()
+                ? '邮件客户端已打开 · 若未响应请直接发至 ' + CFG.profile.email
+                : 'Mail client opened · If nothing happened, write to ' + CFG.profile.email);
+
             setTimeout(() => {
-                btn.innerHTML = '<i class="fas fa-check"></i> ' + (SiteApp.lang === 'zh' ? '邮件客户端已打开' : 'Email client opened');
-                btn.style.background = '#28a745';
-                btn.style.borderColor = '#28a745';
+                btn.classList.add('is-success');
+                btn.innerHTML = '<i class="fas fa-check"></i> ' +
+                    (zh() ? '已就绪' : 'Ready to send');
                 setTimeout(() => {
+                    btn.classList.remove('is-success');
                     btn.innerHTML = orig;
-                    btn.style.background = '';
-                    btn.style.borderColor = '';
                     btn.disabled = false;
                     form.reset();
-                }, 3000);
-            }, 800);
+                }, 2600);
+            }, 500);
         });
     }
 
@@ -460,7 +560,7 @@
         host.innerHTML = `
             <div class="footer-links">${links}</div>
             <div class="footer-marquee">${marquee}</div>
-            <p class="footer-copy">${esc(f.copy)}</p>
+            <p class="footer-copy">${esc(f.copy.replace('{year}', new Date().getFullYear()))}</p>
         `;
     }
 
@@ -477,12 +577,13 @@
             'Welcome, 覃会建.'
         ];
         let idx = 0;
+        function finish() {
+            loader.classList.add('hidden');
+            document.body.classList.remove('fx-locked');
+            document.body.classList.add('booted');
+        }
         function typeLine() {
-            if (idx >= bootLines.length) {
-                loader.classList.add('hidden');
-                document.body.style.overflow = '';
-                return;
-            }
+            if (idx >= bootLines.length) { finish(); return; }
             const line = bootLines[idx];
             let ci = 0;
             function typeChar() {
@@ -497,91 +598,30 @@
             }
             typeChar();
         }
-        document.body.style.overflow = 'hidden';
+        // 兜底：无论打字机是否卡住，1.6s 后一定放行
+        setTimeout(function () { if (!loader.classList.contains('hidden')) finish(); }, 1600);
+        document.body.classList.add('fx-locked');
         typeLine();
     }
 
     /* =========================================================
-       13. 粒子背景
+       13. 首屏遥测：实时时钟
+       背景已由 bg-latent.js 的 WebGL 着色器接管，此处只保留状态信息
        ========================================================= */
-    function initParticles() {
-        const canvas = _qs('#particles-canvas');
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        let particles = [];
-        let mx = 0, my = 0;
-
-        function resize() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
+    let clockTimer = null;
+    function startClock() {
+        const el = _qs('#tmClock');
+        if (!el) return;
+        if (clockTimer) clearInterval(clockTimer);
+        const pad = n => String(n).padStart(2, '0');
+        function tick() {
+            const d = new Date();
+            // 明确以东八区显示，避免访客所在时区造成误解
+            const t = new Date(d.getTime() + (d.getTimezoneOffset() * 60000) + 8 * 3600000);
+            el.textContent = pad(t.getHours()) + ':' + pad(t.getMinutes()) + ':' + pad(t.getSeconds()) + ' CST';
         }
-        resize();
-        window.addEventListener('resize', resize);
-
-        class Particle {
-            constructor() { this.reset(true); }
-            reset(init) {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.sx = (Math.random() - 0.5) * 0.4;
-                this.sy = (Math.random() - 0.5) * 0.4;
-                this.s = Math.random() * 2 + 0.5;
-                this.o = Math.random() * 0.4 + 0.1;
-                this.c = ['0,212,170', '124,92,255', '249,115,22'][Math.floor(Math.random() * 3)];
-                if (!init) { this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height; }
-            }
-            update() {
-                this.x += this.sx; this.y += this.sy;
-                if (this.x < 0 || this.x > canvas.width) this.sx *= -1;
-                if (this.y < 0 || this.y > canvas.height) this.sy *= -1;
-                const dx = mx - this.x, dy = my - this.y;
-                const dist = Math.sqrt(dx * dx + dy * dy);
-                if (dist < 130 && dist > 0) { this.x -= dx * 0.003; this.y -= dy * 0.003; }
-            }
-            draw() {
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.s, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(${this.c}, ${this.o})`;
-                ctx.fill();
-            }
-        }
-
-        function init() {
-            const count = Math.min(100, Math.floor(canvas.width * canvas.height / 12000));
-            particles = Array.from({ length: count }, () => new Particle());
-        }
-        init();
-
-        function connect() {
-            for (let i = 0; i < particles.length; i++) {
-                for (let j = i + 1; j < particles.length; j++) {
-                    const dx = particles[i].x - particles[j].x;
-                    const dy = particles[i].y - particles[j].y;
-                    const d = Math.sqrt(dx * dx + dy * dy);
-                    if (d < 140) {
-                        ctx.beginPath();
-                        ctx.moveTo(particles[i].x, particles[i].y);
-                        ctx.lineTo(particles[j].x, particles[j].y);
-                        ctx.strokeStyle = `rgba(124, 92, 255, ${(1 - d / 140) * 0.15})`;
-                        ctx.lineWidth = 0.4;
-                        ctx.stroke();
-                    }
-                }
-            }
-        }
-
-        function frame() {
-            try {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                particles.forEach(p => { p.update(); p.draw(); });
-                connect();
-            } catch(e) { /* canvas not available */ }
-            requestAnimationFrame(frame);
-        }
-        frame();
-
-        document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
-        window.addEventListener('resize', () => { resize(); init(); });
+        tick();
+        clockTimer = setInterval(tick, 1000);
     }
 
     /* =========================================================
@@ -649,20 +689,24 @@
     function initNav() {
         const navbar = _qs('#navbar');
         const backBtn = _qs('#backToTop');
-        const sections = _qsa('section[id]');
-        const navLinks = _qsa('.nav-link');
-
-        window.addEventListener('scroll', () => {
-            const sy = window.scrollY;
-            if (navbar) navbar.classList.toggle('scrolled', sy > 50);
-            if (backBtn) backBtn.classList.toggle('visible', sy > 400);
-
-            let current = '';
-            sections.forEach(s => { if (sy >= (s.offsetTop - 150)) current = s.id; });
-            navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + current));
-        });
 
         if (backBtn) backBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        /* 导航高亮与状态条订阅同一份滚动结果。
+           这里以前自己又算了一遍"当前是哪个区块"，和右侧导轨那份
+           用的是不同的判定线（顶部 +150px vs 视口 35%），
+           同一时刻两处会给出不同答案。现在共用 FX.spy。 */
+        if (window.FX && window.FX.spy) {
+            window.FX.spy.subscribe((idx, sec) => {
+                const sy = window.scrollY;
+                if (navbar) navbar.classList.toggle('scrolled', sy > 50);
+                if (backBtn) backBtn.classList.toggle('visible', sy > 400);
+                const cur = sec ? sec.href : '';
+                _qsa('.nav-link').forEach(l => {
+                    l.classList.toggle('active', l.getAttribute('href') === cur);
+                });
+            });
+        }
 
         const ham = _qs('#hamburger');
         const menu = _qs('#navMenu');
@@ -677,45 +721,66 @@
         }
     }
 
-    // 平滑滚动（用事件委托，新渲染的链接也能用）
-    document.addEventListener('click', e => {
-        const a = e.target.closest('a[href^="#"]');
-        if (!a) return;
-        const href = a.getAttribute('href');
-        if (href === '#') return;
-        const target = document.querySelector(href);
-        if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
-    });
+    /* =========================================================
+       锚点链接
+       =========================================================
+       刻意不 preventDefault —— 交给浏览器原生处理，我们才免费得到：
+         · URL hash 写入 → 区块可分享、可收藏
+         · 历史记录项 → 浏览器后退键能在区块之间回退
+         · html{scroll-behavior:smooth} 已经是平滑滚动
+         · section{scroll-margin-top} 已经处理了导航栏遮挡
+       （此前 preventDefault 掉原生行为再自己 scrollIntoView，
+         等于把这些全部丢掉。）
+       ========================================================= */
 
     /* =========================================================
        18. 技能雷达图
+       =========================================================
+       v9 的关键修正：坐标系改用 **CSS 像素**，不再用固定的 400 单位。
+
+       原来把 400 单位坐标系缩放显示到任意宽度，于是"12px 的标签"
+       在窄容器里会被等比缩成 8~9px —— 这是上一版干脆在平板和手机
+       上把雷达整块隐藏的真正原因。
+
+       现在逻辑尺寸 = 画布当前 CSS 宽度，字号、线宽、半径都按它换算：
+       标签在任何容器宽度下都是屏幕上真实的 11~13px。
        ========================================================= */
     function renderRadar() {
         const canvas = _qs('#skillsRadar');
         if (!canvas) return;
+        const host = canvas.parentElement;
 
         window.drawRadarChart = function () {
             const radarData = CFG.radar;
             const ctx = canvas.getContext('2d');
+
+            // 先让布局决定宽度，再按实际像素设置位图尺寸
+            canvas.style.width = '100%';
+            const avail = canvas.clientWidth || 400;
+            const size = Math.max(180, Math.round(avail));
             const dpr = window.devicePixelRatio || 1;
-            const size = 400;
+
+            canvas.width = size * dpr;
+            canvas.height = size * dpr;
+            canvas.style.height = size + 'px';
+            // 每次重绘前重置变换，否则 ctx.scale(dpr) 会逐次累加
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.scale(dpr, dpr);
+
             const cx = size / 2, cy = size / 2;
-            const radius = 150;
+            const k = size / 400;                 // 相对基准尺寸的比例
+            const radius = 150 * k;
+            const dotR = Math.max(2.5, 3 * k);
+            const fontPx = Math.max(11, Math.min(13, 13 * k));
             const levels = 5;
             const count = radarData.length;
             const angleStep = (Math.PI * 2) / count;
 
-            canvas.width = size * dpr;
-            canvas.height = size * dpr;
-            canvas.style.width = size + 'px';
-            canvas.style.height = size + 'px';
-            ctx.scale(dpr, dpr);
-
             const style = getComputedStyle(document.documentElement);
             const accent = style.getPropertyValue('--accent').trim() || '#00d4aa';
             const accent2 = style.getPropertyValue('--accent2').trim() || '#7c5cff';
-            const border = style.getPropertyValue('--border').trim() || '#2a2a3e';
-            const textSec = style.getPropertyValue('--text-muted').trim() || '#606080';
+            const border = style.getPropertyValue('--border-l').trim() || '#2e2e37';
+            const textSec = style.getPropertyValue('--text2').trim() || '#9a9aa4';
 
             ctx.clearRect(0, 0, size, size);
 
@@ -729,68 +794,92 @@
                     i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
                 }
                 ctx.closePath();
+                // 刻度圈用低不透明度：它是参照系，不该和数聚多边形抢注意力
+                ctx.globalAlpha = l === levels ? 0.95 : 0.5;
                 ctx.strokeStyle = border;
-                ctx.lineWidth = 0.5;
+                ctx.lineWidth = 1;
                 ctx.stroke();
             }
+            ctx.globalAlpha = 1;
 
             for (let i = 0; i < count; i++) {
                 const angle = -Math.PI / 2 + i * angleStep;
                 ctx.beginPath();
                 ctx.moveTo(cx, cy);
                 ctx.lineTo(cx + radius * Math.cos(angle), cy + radius * Math.sin(angle));
+                ctx.globalAlpha = 0.42;
                 ctx.strokeStyle = border;
-                ctx.lineWidth = 0.5;
+                ctx.lineWidth = 1;
                 ctx.stroke();
             }
+            ctx.globalAlpha = 1;
+
+            // 补间进度由 FX.radar 写入；未启用动画时（reduced-motion）默认满值
+            const prog = (typeof window.__radarP === 'number') ? window.__radarP : 1;
 
             ctx.beginPath();
             for (let i = 0; i <= count; i++) {
                 const idx = i % count;
                 const angle = -Math.PI / 2 + idx * angleStep;
-                const r = (radarData[idx].value / 100) * radius;
+                const r = (radarData[idx].value / 100) * radius * prog;
                 const x = cx + r * Math.cos(angle);
                 const y = cy + r * Math.sin(angle);
                 i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
             }
             ctx.closePath();
             const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-            grad.addColorStop(0, accent + '40');
-            grad.addColorStop(1, accent2 + '20');
+            grad.addColorStop(0, accent + '33');
+            grad.addColorStop(1, accent2 + '14');
             ctx.fillStyle = grad;
             ctx.fill();
             ctx.strokeStyle = accent;
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 1.5;
             ctx.stroke();
 
             for (let i = 0; i < count; i++) {
                 const angle = -Math.PI / 2 + i * angleStep;
-                const r = (radarData[i].value / 100) * radius;
+                const r = (radarData[i].value / 100) * radius * prog;
                 const x = cx + r * Math.cos(angle);
                 const y = cy + r * Math.sin(angle);
                 ctx.beginPath();
-                ctx.arc(x, y, 4, 0, Math.PI * 2);
+                ctx.arc(x, y, dotR, 0, Math.PI * 2);
                 ctx.fillStyle = accent;
                 ctx.fill();
-                ctx.strokeStyle = '#fff';
-                ctx.lineWidth = 1.5;
-                ctx.stroke();
             }
 
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.font = '12px "JetBrains Mono", monospace';
+            ctx.font = fontPx + 'px "JetBrains Mono", monospace';
             ctx.fillStyle = textSec;
+            const labelR = radius + 24 * k;
             for (let i = 0; i < count; i++) {
                 const angle = -Math.PI / 2 + i * angleStep;
-                const labelR = radius + 24;
                 const x = cx + labelR * Math.cos(angle);
                 const y = cy + labelR * Math.sin(angle);
                 ctx.fillText(radarData[i].label, x, y);
             }
         };
 
+        // 首次绘制前把进度置 0，交给 FX.radar 在进入视口时补间到 1。
+        // 关闭动效的用户、以及已经播放过的（例如切语言触发重渲染）
+        // 直接显示终值，不做无意义的等待。
+        const noMotion = window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const played = host && host.dataset.radarPlayed === '1';
+        window.__radarP = (noMotion || played) ? 1 : 0;
         setTimeout(window.drawRadarChart, 800);
+
+        // 逻辑尺寸跟着容器走，所以窗口变化必须重绘 —— 否则位图会被拉伸
+        if (!window.__radarResizeBound) {
+            window.__radarResizeBound = true;
+            let t = null;
+            window.addEventListener('resize', () => {
+                clearTimeout(t);
+                t = setTimeout(() => {
+                    if (window.drawRadarChart) window.drawRadarChart();
+                }, 160);
+            }, { passive: true });
+        }
     }
 
     /* =========================================================
@@ -825,23 +914,36 @@
        20. 3D 太阳系模式
        ========================================================= */
 
-    /* — 滚动进度条 */
+    /* — 滚动进度条（复用 index.html 中的静态节点，避免重复创建） — */
     function initScrollProgress() {
-        var bar = document.createElement('div');
-        bar.className = 'scroll-progress';
-        document.body.appendChild(bar);
-        var ticking = false;
-        window.addEventListener('scroll', function() {
-            if (!ticking) {
-                requestAnimationFrame(function() {
-                    var h = document.documentElement;
-                    var pct = (h.scrollTop || document.body.scrollTop) /
-                        ((h.scrollHeight || document.body.scrollHeight) - h.clientHeight) * 100;
-                    bar.style.width = Math.min(pct, 100) + '%';
-                    ticking = false;
-                });
-                ticking = true;
-            }
+        var bar = _qs('#scrollProgress');
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.className = 'scroll-progress';
+            bar.id = 'scrollProgress';
+            document.body.appendChild(bar);
+        }
+        // 自己不再开一个 scroll 循环 —— 挂在滚动监听上一起算，
+        // 一次 rAF 同时服务进度条 / 导航高亮 / 导轨 / hash 同步
+        function paint() {
+            var h = document.documentElement;
+            var max = (h.scrollHeight || 0) - h.clientHeight;
+            var pct = max > 0 ? ((h.scrollTop || 0) / max) * 100 : 0;
+            bar.style.width = Math.min(pct, 100) + '%';
+        }
+        paint();
+        if (window.FX && window.FX.spy) {
+            window.FX.spy.subscribe(paint);
+        } else {
+            window.addEventListener('scroll', paint, { passive: true });
+        }
+    }
+
+    /* — 导航栏命令面板入口 + 全局快捷键提示 — */
+    function initCommandTrigger() {
+        var b = _qs('#cmdTrigger');
+        if (b) b.addEventListener('click', function () {
+            if (window.FX && window.FX.openPalette) window.FX.openPalette();
         });
     }
 
@@ -908,13 +1010,16 @@
        ========================================================= */
     function init() {
         initLoader();
-        try { initParticles(); } catch(e) { /* canvas not supported */ }
         initTheme();
         initLang();
         initNav();
         try { initScrollAnimations(); } catch(e) { /* IntersectionObserver not available */ }
         init3DMode();
         initScrollProgress();
+        // 表现层：光标 / 聚光灯 / 磁吸 / 区块导轨 / 命令面板
+        try { if (window.FX && window.FX.init) window.FX.init(CFG.nav.links); }
+        catch (e) { console.warn('[FX] init failed:', e); }
+        initCommandTrigger();
         SiteApp.render();
     }
 
